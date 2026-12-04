@@ -1,0 +1,15 @@
+# Runs the GUT test suite headless. Exits non-zero if a test fails.
+# Godot is taken from $env:GODOT, then PATH, then the default install folder.
+$godot = $env:GODOT
+if (-not $godot) { $godot = (Get-Command godot -ErrorAction SilentlyContinue).Source }
+if (-not $godot) { $godot = 'C:\Program Files\Godot\Godot.exe' }
+if (-not (Test-Path $godot)) {
+    Write-Error "Godot not found. Set `$env:GODOT to the Godot executable."
+    exit 1
+}
+
+# Import first so a fresh clone knows the project's and GUT's class names.
+# Piping makes PowerShell wait for Godot and set $LASTEXITCODE.
+& $godot --headless --path $PSScriptRoot --import | Out-Null
+& $godot --headless --path $PSScriptRoot -s addons/gut/gut_cmdln.gd | Out-Host
+exit $LASTEXITCODE

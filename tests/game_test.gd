@@ -1,0 +1,34 @@
+extends GutTest
+## Shared helpers for the game's tests.
+
+const MAIN_SCENE := preload("res://scenes/main.tscn")
+
+
+## Fixed values, so tuning config/game_config.tres does not break the tests.
+func make_config() -> GameConfig:
+	var config := GameConfig.new()
+	config.spawn_interval = 60.0
+	config.goblin_max_hp = 3
+	config.goblin_gold_reward = 5
+	config.goblin_size = 20.0
+	config.cursor_damage = 1
+	config.arena_size = 200.0
+	config.coin_radius = 10.0
+	config.gold_font_size = 24
+	return config
+
+
+## Adds the main scene to the tree. GUT frees it after the test.
+func add_main(config: GameConfig = make_config()) -> Node:
+	var main := MAIN_SCENE.instantiate()
+	main.config = config
+	add_child_autofree(main)
+	return main
+
+
+## Spawns a goblin at a known place (relative to the arena centre), cursor away from it.
+func spawn_at(main: Node, at: Vector2) -> Goblin:
+	var goblin: Goblin = main.spawn_goblin()
+	goblin.position = at
+	goblin.init_cursor(Vector2(10000, 10000))
+	return goblin
