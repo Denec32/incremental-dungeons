@@ -23,7 +23,7 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 
 ### Cave tiles
 
-- Pixel art drawn on a 32x32 grid and exported at 64x64, shown without smoothing. The images are in `assets/tiles/cave/`.
+- Pixel art in 32x32 images, shown at 2x (64x64 in the game) without smoothing. The images are in `assets/tiles/cave/`.
 - Cool grey stone, fading to black. Seen in 3/4 view: thin rocky rims at the top and sides, a tall rock face at the bottom.
 - There are 4 floor variations, picked at random for each tile when the game starts.
 - There is 1 tile for each of the 4 edges and 4 outer corners. Inner corners do not exist.

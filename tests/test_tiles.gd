@@ -49,3 +49,10 @@ func test_nothing_is_drawn_beyond_the_ring() -> void:
 func test_pixel_art_is_not_smoothed() -> void:
 	var arena: Arena = add_main().get_node("Arena")
 	assert_eq(arena.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
+
+
+func test_tile_images_are_kept_at_their_32px_art_size() -> void:
+	var arena: Arena = add_main().get_node("Arena")
+	for y in range(-1, 5):
+		for x in range(-1, 5):
+			assert_eq(arena.tile_texture(Vector2i(x, y)).get_size(), Vector2(32, 32))

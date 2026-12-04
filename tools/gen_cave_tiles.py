@@ -1,4 +1,4 @@
-"""Generate the cave's 32 px tiles, exported at 2x, and a 7x7 preview."""
+"""Generate the cave's 32 px tiles (the game shows them at 2x) and a 7x7 preview."""
 
 import random
 import struct
@@ -280,7 +280,7 @@ def main():
     rng = random.Random(SEED)
     tiles = make_tiles(rng)
     seam_count = check_seams(tiles)
-    outputs = {TILE_DIR / f"{name}.png": encode_png(rows, 2) for name, rows in tiles.items()}
+    outputs = {TILE_DIR / f"{name}.png": encode_png(rows, 1) for name, rows in tiles.items()}
     for path, data in outputs.items():
         if path.exists() and path.read_bytes() != data:
             raise FileExistsError(f"An existing asset differs from the generated tile: {path}")
