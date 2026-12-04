@@ -28,6 +28,14 @@ func test_arena_is_centred_on_screen() -> void:
 	assert_eq(arena_of(main).position, get_viewport().get_visible_rect().size / 2.0)
 
 
+func test_debug_tile_borders_follow_the_config() -> void:
+	var config := make_config()
+	config.debug_tile_borders = true
+	assert_true(arena_of(add_main(config)).shows_tile_borders(), "switched on")
+	config.debug_tile_borders = false
+	assert_false(arena_of(add_main(config)).shows_tile_borders(), "switched off")
+
+
 func test_goblins_spawn_fully_inside_arena() -> void:
 	var main := add_main()
 	var bounds := Rect2(-100, -100, 200, 200)
@@ -40,11 +48,69 @@ func test_goblins_spawn_fully_inside_arena() -> void:
 	assert_eq(outside, 0, "goblins outside the arena")
 
 
-func test_goblin_larger_than_arena_spawns_in_centre() -> void:
+func test_goblins_spawn_at_tile_centres() -> void:
+	var main := add_main()
+	# A 200 arena split into 4x4 tiles has tiles of 50.
+	var centres := [-75.0, -25.0, 25.0, 75.0]
+	var off_centre := 0
+	for i in 100:
+		var goblin: Goblin = main.spawn_goblin()
+		if goblin.position.x not in centres or goblin.position.y not in centres:
+			off_centre += 1
+		goblin.free()
+	assert_eq(off_centre, 0, "goblins off a tile centre")
+
+
+func test_goblins_spawn_within_the_radius_around_the_tile_centre() -> void:
 	var config := make_config()
+	config.arena_tiles = 1
+	config.goblin_spawn_radius = 3.0
+	var main := add_main(config)
+	var farthest := 0.0
+	for i in 500:
+		var goblin: Goblin = main.spawn_goblin()
+		# The only tile is centred on the arena's origin.
+		farthest = maxf(farthest, goblin.position.length())
+		goblin.free()
+	assert_between(farthest, 2.0, 3.001, "farthest spawn from the centre")
+
+
+func test_goblin_larger_than_its_tile_is_still_centred_on_it() -> void:
+	var config := make_config()
+	config.arena_tiles = 1
 	config.goblin_size = 500.0
 	var goblin: Goblin = add_main(config).spawn_goblin()
 	assert_eq(goblin.position, Vector2.ZERO)
+
+
+func test_goblins_never_share_a_tile() -> void:
+	var main := add_main()
+	var taken := {}
+	for i in 16:
+		taken[main.spawn_goblin().position] = true
+	assert_eq(taken.size(), 16, "distinct tiles used by 16 goblins")
+
+
+func test_no_goblin_spawns_when_every_tile_is_taken() -> void:
+	var main := add_main()
+	for i in 16:
+		main.spawn_goblin()
+	assert_null(main.spawn_goblin())
+	assert_eq(arena_of(main).get_child_count(), 16)
+
+
+func test_killing_a_goblin_frees_its_tile() -> void:
+	var main := add_main()
+	var goblins: Array[Goblin] = []
+	for i in 16:
+		goblins.append(main.spawn_goblin())
+	var victim := goblins[5]
+	victim.take_damage(3)
+	# Straight away, before the dead goblin has left the scene tree.
+	var replacement: Goblin = main.spawn_goblin()
+	assert_not_null(replacement)
+	if replacement:
+		assert_eq(replacement.position, victim.position)
 
 
 func test_timer_spawns_a_goblin_every_interval() -> void:
@@ -109,4 +175,8 @@ func test_shipped_config_loads_with_playable_values() -> void:
 	assert_gt(config.spawn_interval, 0.0, "spawn_interval")
 	assert_gt(config.goblin_max_hp, 0, "goblin_max_hp")
 	assert_gt(config.cursor_damage, 0, "cursor_damage")
-	assert_gte(config.arena_size, config.goblin_size, "goblin fits in the arena")
+	assert_eq(config.arena_tiles, 9, "arena_tiles")
+	assert_gte(
+		config.arena_size / config.arena_tiles,
+		config.goblin_size + 2.0 * config.goblin_spawn_radius,
+		"an off-centre goblin fits in its tile")

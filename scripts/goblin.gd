@@ -5,6 +5,8 @@ extends Node2D
 signal died(gold_reward: int)
 
 var hp: int
+## The arena tile this goblin occupies.
+var tile: Vector2i
 var _gold_reward: int
 var _size: float
 var _color: Color

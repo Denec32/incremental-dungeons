@@ -49,12 +49,18 @@ func move_cursor(screen_position: Vector2) -> void:
 			from - _arena.position, screen_position - _arena.position, config.cursor_damage)
 
 
-## Adds a goblin at a random point fully inside the arena.
+## Adds a goblin near the centre of a random free tile. Returns null if there is none.
 func spawn_goblin() -> Goblin:
-	var reach := maxf(config.arena_size - config.goblin_size, 0.0) / 2.0
+	var free_tiles := _arena.free_tiles()
+	if free_tiles.is_empty():
+		return null
+	var tile: Vector2i = free_tiles.pick_random()
 	var goblin: Goblin = GOBLIN_SCENE.instantiate()
 	goblin.setup(config)
-	goblin.position = Vector2(randf_range(-reach, reach), randf_range(-reach, reach))
+	goblin.tile = tile
+	# The square root spreads spawns evenly over the circle instead of bunching them in the middle.
+	var offset := Vector2.from_angle(randf() * TAU) * sqrt(randf()) * config.goblin_spawn_radius
+	goblin.position = _arena.tile_center(tile) + offset
 	goblin.died.connect(_on_goblin_died)
 	_arena.add_child(goblin)
 	goblin.init_cursor(_arena.get_local_mouse_position())

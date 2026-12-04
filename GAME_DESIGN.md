@@ -12,13 +12,16 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 
 - The background is black (`background_color`).
 - A grey square sits in the middle of the screen (`arena_size`, `arena_color`).
+- The square is a map of 9x9 tiles (`arena_tiles`). 
+- For debugging, tiles are outlined (`debug_tile_borders`, `debug_tile_border_color`). Release exports never draw the outlines.
 
 ### Goblins
 
 - A goblin is a green square (`goblin_size`, `goblin_color`).
-- One spawns every n seconds (`spawn_interval`) at a random point inside the grey square.
+- One spawns every n seconds (`spawn_interval`) on a random free tile, at a random point within 3 pixels of its centre (`goblin_spawn_radius`).
+- A tile is free when no goblin is on it. Killing a goblin frees its tile.
+- When every tile is taken, no goblin spawns.
 - Goblins stand still.
-- There is no limit on how many can exist, and they can overlap.
 - Each has hit points (`goblin_max_hp`), which are not shown on screen.
 
 ### Attacking
