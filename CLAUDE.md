@@ -66,3 +66,12 @@ Do not invent gameplay mechanics, visual styles, lore, characters, progression s
 Ask for missing creative specifications instead of making assumptions.
 
 Technical decisions must follow the project requirements.
+
+## Game Design Document
+
+@GAME_DESIGN.md
+
+When the user asks to implement something, update `GAME_DESIGN.md` as part of that task.
+
+- Record only what the user specified or confirmed, and what is actually implemented.
+- Keep it accurate: change or remove entries when behavior changes.
