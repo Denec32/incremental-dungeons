@@ -12,6 +12,15 @@ func arena_of(main: Node) -> Arena:
 	return main.get_node("Arena")
 
 
+## Where a point given relative to the arena centre appears on screen.
+func to_screen(main: Node, at: Vector2) -> Vector2:
+	return arena_of(main).get_global_transform_with_canvas() * at
+
+
+func screen_size() -> Vector2:
+	return get_viewport().get_visible_rect().size
+
+
 func gold_text(main: Node) -> String:
 	return main.get_node("HUD/Gold/Amount").text
 
@@ -25,7 +34,7 @@ func test_starts_with_no_goblins_and_no_gold() -> void:
 
 func test_arena_is_centred_on_screen() -> void:
 	var main := add_main()
-	assert_eq(arena_of(main).position, get_viewport().get_visible_rect().size / 2.0)
+	assert_almost_eq(to_screen(main, Vector2.ZERO), screen_size() / 2.0, Vector2.ONE * 0.01)
 
 
 func test_square_is_as_big_as_its_tiles() -> void:
@@ -132,10 +141,9 @@ func test_timer_spawns_a_goblin_every_interval() -> void:
 func test_mouse_motion_damages_goblin() -> void:
 	var main := add_main()
 	var goblin := spawn_at(main, Vector2(30, 40))
-	var centre := arena_of(main).position + goblin.position
-	move_mouse(centre + Vector2(-50, 0))
+	move_mouse(to_screen(main, goblin.position + Vector2(-50, 0)))
 	assert_eq(goblin.hp, 3, "before reaching it")
-	move_mouse(centre)
+	move_mouse(to_screen(main, goblin.position))
 	assert_eq(goblin.hp, 2, "after entering")
 
 
@@ -143,9 +151,8 @@ func test_one_swipe_hits_every_goblin_on_its_path() -> void:
 	var main := add_main()
 	var left := spawn_at(main, Vector2(-40, 0))
 	var right := spawn_at(main, Vector2(40, 0))
-	var centre := arena_of(main).position
-	move_mouse(centre + Vector2(-90, 0))
-	move_mouse(centre + Vector2(90, 0))
+	move_mouse(to_screen(main, Vector2(-90, 0)))
+	move_mouse(to_screen(main, Vector2(90, 0)))
 	assert_eq(left.hp, 2, "left goblin")
 	assert_eq(right.hp, 2, "right goblin")
 
@@ -153,10 +160,9 @@ func test_one_swipe_hits_every_goblin_on_its_path() -> void:
 func test_leaving_the_window_breaks_the_swipe() -> void:
 	var main := add_main()
 	var goblin := spawn_at(main, Vector2.ZERO)
-	var centre := arena_of(main).position
-	move_mouse(centre + Vector2(-90, 0))
+	move_mouse(to_screen(main, Vector2(-90, 0)))
 	main.notification(Node.NOTIFICATION_WM_MOUSE_EXIT)
-	move_mouse(centre + Vector2(90, 0))
+	move_mouse(to_screen(main, Vector2(90, 0)))
 	assert_eq(goblin.hp, 3)
 
 
@@ -176,7 +182,7 @@ func test_hud_uses_configured_sizes() -> void:
 	assert_eq(main.get_node("HUD/Gold/Amount").get_theme_font_size("font_size"), 24)
 
 
-func test_map_is_5_by_5_tiles_by_default() -> void:
+func test_working_area_is_5_by_5_tiles_by_default() -> void:
 	# Checks the default, so changing the size in game_config.tres does not break it.
 	assert_eq(GameConfig.new().arena_tiles, 5)
 
@@ -188,6 +194,11 @@ func test_shipped_config_loads_with_playable_values() -> void:
 	assert_gt(config.goblin_max_hp, 0, "goblin_max_hp")
 	assert_gt(config.cursor_damage, 0, "cursor_damage")
 	assert_gt(config.arena_tiles, 0, "arena_tiles")
+	assert_gte(config.map_tiles.x, config.arena_tiles, "the working area fits across the map")
+	assert_gte(config.map_tiles.y, config.arena_tiles, "the working area fits down the map")
+	assert_between(config.min_visible_tiles, 1.0, config.max_visible_tiles, "zoom range")
+	assert_gt(config.zoom_step, 1.0, "zoom_step")
+	assert_gt(config.zoom_smoothing, 0.0, "zoom_smoothing")
 	assert_gte(
 		config.tile_size,
 		config.goblin_size + 2.0 * config.goblin_spawn_radius,

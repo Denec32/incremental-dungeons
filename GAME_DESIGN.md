@@ -11,10 +11,23 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 ### Screen
 
 - The background is black (`background_color`).
-- A grey square sits in the middle of the screen (`arena_color`).
-- The square is a map of 5x5 tiles. The number of tiles per side is configurable (`arena_tiles`).
-- The square is made of its tiles: its size on screen is the number of tiles per side times the size of a tile (`tile_size`).
-- For debugging, tiles are outlined (`debug_tile_borders`, `debug_tile_border_color`). Release exports never draw the outlines.
+
+### Map
+
+- The map is 36 tiles wide and 20 tall (`map_tiles`). Tiles are square (`tile_size`).
+- The working area is a grey square of 5x5 tiles in the middle of the map (`arena_color`, `arena_tiles`). Goblins only appear there. It is meant to be expandable later; expanding it is not implemented.
+- The working area lies on whole map tiles. The spare tiles do not split evenly, so it is half a tile left of and above the map's exact centre.
+- Outside the working area the map is black.
+- For debugging, every tile of the map is outlined (`debug_tile_borders`, `debug_tile_border_color`). Release exports never draw the outlines.
+
+### Camera
+
+- The game starts centred on the working area, fully zoomed in.
+- The mouse wheel zooms smoothly (`zoom_step`, `zoom_smoothing`), from 5 tiles visible top to bottom (`min_visible_tiles`) to 20 (`max_visible_tiles`).
+- Zooming is towards the cursor: the point under it stays put, except where the map's edge stops it.
+- Holding the left mouse button and moving drags the view, except when fully zoomed out.
+- Zooming all the way out glides the view to the centre of the map, where it stays. On a screen narrower than the map, the sides are cut off until you zoom back in.
+- The view never goes past the map's edges. Along a direction where the view is larger than the map, the map is centred.
 
 ### Goblins
 
@@ -30,6 +43,7 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 - Moving the cursor into or across a goblin deals m damage (`cursor_damage`). No click is needed.
 - It deals damage once per pass: the cursor must leave and come back to hit again.
 - One swipe hits every goblin in its path.
+- Only moving the cursor deals damage. Dragging the view deals none, and a goblin brought under the cursor by zooming or dragging is not hit until the cursor leaves and comes back.
 - At zero hit points a goblin dies and is removed.
 
 ### Gold

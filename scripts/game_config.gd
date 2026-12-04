@@ -19,8 +19,22 @@ extends Resource
 ## Damage dealt each time the cursor enters or crosses a goblin (m).
 @export_range(0, 1000, 1, "or_greater") var cursor_damage: int = 1
 
+@export_group("Map")
+## Width and height of the whole map, in tiles.
+@export var map_tiles: Vector2i = Vector2i(36, 20)
+
+@export_group("Camera")
+## Tiles visible from the top of the screen to the bottom when fully zoomed in.
+@export_range(1.0, 64.0, 0.5, "or_greater") var min_visible_tiles: float = 5.0
+## Tiles visible from the top of the screen to the bottom when fully zoomed out.
+@export_range(1.0, 64.0, 0.5, "or_greater") var max_visible_tiles: float = 20.0
+## How much one mouse wheel notch changes the number of visible tiles.
+@export_range(1.01, 2.0, 0.01, "or_greater") var zoom_step: float = 1.2
+## How quickly the zoom catches up with the wheel. Higher is snappier.
+@export_range(1.0, 60.0, 0.5, "or_greater") var zoom_smoothing: float = 12.0
+
 @export_group("Arena")
-## The central square is arena_tiles x arena_tiles tiles, one goblin per tile.
+## The working area in the middle of the map is arena_tiles x arena_tiles tiles, one goblin per tile.
 @export_range(1, 64, 1, "or_greater") var arena_tiles: int = 5
 ## Side length of one tile, in pixels.
 @export_range(4.0, 512.0, 1.0, "or_greater") var tile_size: float = 44.0
