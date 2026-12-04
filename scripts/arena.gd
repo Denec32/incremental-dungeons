@@ -1,24 +1,63 @@
 class_name Arena
 extends Node2D
 ## The working area in the middle of the map. Its origin is its centre, and goblins are its
-## children. It also draws the debug outlines of the whole map.
+## children. It draws the cave tiles and the debug outlines of the whole map.
+
+const FLOOR_TILES: Array[Texture2D] = [
+	preload("res://assets/tiles/cave/floor_1.png"),
+	preload("res://assets/tiles/cave/floor_2.png"),
+	preload("res://assets/tiles/cave/floor_3.png"),
+	preload("res://assets/tiles/cave/floor_4.png"),
+]
+const EDGE_TOP := preload("res://assets/tiles/cave/edge_top.png")
+const EDGE_BOTTOM := preload("res://assets/tiles/cave/edge_bottom.png")
+const EDGE_LEFT := preload("res://assets/tiles/cave/edge_left.png")
+const EDGE_RIGHT := preload("res://assets/tiles/cave/edge_right.png")
+const CORNER_TOP_LEFT := preload("res://assets/tiles/cave/corner_top_left.png")
+const CORNER_TOP_RIGHT := preload("res://assets/tiles/cave/corner_top_right.png")
+const CORNER_BOTTOM_LEFT := preload("res://assets/tiles/cave/corner_bottom_left.png")
+const CORNER_BOTTOM_RIGHT := preload("res://assets/tiles/cave/corner_bottom_right.png")
 
 var _map_tiles: Vector2i
 var _tile_size: float
-var _color: Color
 var _tiles: int
 var _debug_borders: bool
 var _debug_border_color: Color
+## Image per tile, by tile position.
+var _textures := {}
 
 
 func setup(config: GameConfig) -> void:
 	_map_tiles = config.map_tiles
 	_tile_size = config.tile_size
-	_color = config.arena_color
 	_tiles = config.arena_tiles
 	_debug_borders = config.debug_tile_borders
 	_debug_border_color = config.debug_tile_border_color
+	texture_filter = TEXTURE_FILTER_NEAREST
+	_textures.clear()
+	for y in _tiles:
+		for x in _tiles:
+			_textures[Vector2i(x, y)] = FLOOR_TILES.pick_random()
+	_add_ring()
 	queue_redraw()
+
+
+## Surrounds the floor with rocks descending into the abyss.
+func _add_ring() -> void:
+	for i in _tiles:
+		_textures[Vector2i(i, -1)] = EDGE_TOP
+		_textures[Vector2i(i, _tiles)] = EDGE_BOTTOM
+		_textures[Vector2i(-1, i)] = EDGE_LEFT
+		_textures[Vector2i(_tiles, i)] = EDGE_RIGHT
+	_textures[Vector2i(-1, -1)] = CORNER_TOP_LEFT
+	_textures[Vector2i(_tiles, -1)] = CORNER_TOP_RIGHT
+	_textures[Vector2i(-1, _tiles)] = CORNER_BOTTOM_LEFT
+	_textures[Vector2i(_tiles, _tiles)] = CORNER_BOTTOM_RIGHT
+
+
+## The image drawn on a tile. Tile (0, 0) is the working area's top-left one.
+func tile_texture(tile: Vector2i) -> Texture2D:
+	return _textures.get(tile)
 
 
 func shows_tile_borders() -> bool:
@@ -59,11 +98,12 @@ func tile_center(tile: Vector2i) -> Vector2:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-Vector2.ONE * side_length() / 2.0, Vector2.ONE * side_length()), _color)
+	var size := Vector2.ONE * _tile_size
+	for tile: Vector2i in _textures:
+		draw_texture_rect(_textures[tile], Rect2(tile_center(tile) - size / 2.0, size), false)
 	if shows_tile_borders():
-		var tile := Vector2.ONE * _tile_size
 		var map_corner := map_rect().position
 		for y in _map_tiles.y:
 			for x in _map_tiles.x:
 				var corner := map_corner + Vector2(x, y) * _tile_size
-				draw_rect(Rect2(corner, tile), _debug_border_color, false)
+				draw_rect(Rect2(corner, size), _debug_border_color, false)

@@ -15,10 +15,18 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 ### Map
 
 - The map is 36 tiles wide and 20 tall (`map_tiles`). Tiles are 64x64 pixels (`tile_size`).
-- The working area is a grey square of 5x5 tiles in the middle of the map (`arena_color`, `arena_tiles`). Goblins only appear there. It is meant to be expandable later; expanding it is not implemented.
+- The working area is a square of 5x5 cave floor tiles in the middle of the map (`arena_tiles`). Goblins only appear there. It is meant to be expandable later; expanding it is not implemented.
 - The working area lies on whole map tiles. The spare tiles do not split evenly, so it is half a tile left of and above the map's exact centre.
-- Outside the working area the map is black.
+- A ring of edge and corner tiles, one tile wide, surrounds the working area: rocks descending into the abyss. Goblins never stand on it.
+- Outside the ring the map is black.
 - For debugging, every tile of the map is outlined (`debug_tile_borders`, `debug_tile_border_color`). Release exports never draw the outlines.
+
+### Cave tiles
+
+- Pixel art drawn on a 32x32 grid and exported at 64x64, shown without smoothing. The images are in `assets/tiles/cave/`.
+- Cool grey stone, fading to black. Seen in 3/4 view: thin rocky rims at the top and sides, a tall rock face at the bottom.
+- There are 4 floor variations, picked at random for each tile when the game starts.
+- There is 1 tile for each of the 4 edges and 4 outer corners. Inner corners do not exist.
 
 ### Camera
 
