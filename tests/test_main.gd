@@ -94,7 +94,7 @@ func test_goblins_spawn_within_the_radius_around_the_tile_centre() -> void:
 func test_goblin_larger_than_its_tile_is_still_centred_on_it() -> void:
 	var config := make_config()
 	config.arena_tiles = 1
-	config.goblin_size = 500.0
+	config.goblin_hitbox = Vector2(500, 500)
 	var goblin: Goblin = add_main(config).spawn_goblin()
 	assert_eq(goblin.position, Vector2.ZERO)
 
@@ -115,18 +115,21 @@ func test_no_goblin_spawns_when_every_tile_is_taken() -> void:
 	assert_eq(arena_of(main).get_child_count(), 16)
 
 
-func test_killing_a_goblin_frees_its_tile() -> void:
+func test_a_tile_is_freed_when_the_death_animation_ends() -> void:
 	var main := add_main()
 	var goblins: Array[Goblin] = []
 	for i in 16:
 		goblins.append(main.spawn_goblin())
 	var victim := goblins[5]
+	var at := victim.position
 	victim.take_damage(3)
-	# Straight away, before the dead goblin has left the scene tree.
+	assert_null(main.spawn_goblin(), "still taken while dying")
+	await wait_seconds(0.5)
 	var replacement: Goblin = main.spawn_goblin()
 	assert_not_null(replacement)
 	if replacement:
-		assert_eq(replacement.position, victim.position)
+		assert_eq(replacement.position, at)
+
 
 
 func test_timer_spawns_a_goblin_every_interval() -> void:
@@ -206,5 +209,5 @@ func test_shipped_config_loads_with_playable_values() -> void:
 	assert_gt(config.zoom_smoothing, 0.0, "zoom_smoothing")
 	assert_gte(
 		config.tile_size,
-		config.goblin_size + 2.0 * config.goblin_spawn_radius,
+		maxf(config.goblin_hitbox.x, config.goblin_hitbox.y) + 2.0 * config.goblin_spawn_radius,
 		"an off-centre goblin fits in its tile")

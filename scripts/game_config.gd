@@ -10,8 +10,17 @@ extends Resource
 @export_range(1, 1000, 1, "or_greater") var goblin_max_hp: int = 3
 ## Gold awarded when a goblin dies.
 @export_range(0, 1000, 1, "or_greater") var goblin_gold_reward: int = 1
-@export_range(4.0, 256.0, 1.0, "or_greater") var goblin_size: float = 32.0
-@export var goblin_color: Color = Color(0.2, 0.8, 0.2)
+## Size of the area the cursor can hit, centred on the goblin. Matches the visible sprite.
+@export var goblin_hitbox: Vector2 = Vector2(52, 56)
+## Frames per second of the animations.
+@export_range(1.0, 60.0, 0.5, "or_greater") var goblin_idle_fps: float = 5.0
+@export_range(1.0, 60.0, 0.5, "or_greater") var goblin_death_fps: float = 9.0
+## How long a goblin shakes and stays red after a hit, in seconds.
+@export_range(0.05, 2.0, 0.01, "or_greater") var goblin_hit_duration: float = 0.2
+## Multiplies the sprite's colours while it is red. Above 1 brightens.
+@export var goblin_hit_color: Color = Color(1.8, 0.35, 0.35)
+## How far a hit goblin shakes to each side, in pixels.
+@export_range(0.0, 32.0, 0.5, "or_greater") var goblin_hit_shake: float = 4.0
 ## How far from its tile's centre a goblin can spawn, in pixels.
 @export_range(0.0, 64.0, 0.5, "or_greater") var goblin_spawn_radius: float = 3.0
 

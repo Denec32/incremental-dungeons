@@ -39,9 +39,13 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 
 ### Goblins
 
-- A goblin is a green square (`goblin_size`, `goblin_color`).
+- A goblin is a pixel art cave dweller facing the viewer: dull grey-green skin, hunched, glowing eyes, scraps of hide and a small rusty dagger.
+- Its images are 32x32 per frame in `assets/goblin/`, shown at 2x like the tiles.
+- It has a breathing-bob idle animation: 4 frames, looping (`goblin_idle_fps`).
+- When hit, including by the killing blow, it shakes side to side (`goblin_hit_shake`) and turns red (`goblin_hit_color`) for 0.2 seconds (`goblin_hit_duration`). Another hit starts this again. The hitbox does not shake.
+- It dies by collapsing with a blood burst and fading away: 5 frames, played once, already falling in the first one (`goblin_death_fps`).
 - One spawns every n seconds (`spawn_interval`) on a random free tile, at a random point within 3 pixels of its centre (`goblin_spawn_radius`).
-- A tile is free when no goblin is on it. Killing a goblin frees its tile.
+- A tile is free when no goblin is on it. A killed goblin keeps its tile until its death animation ends.
 - When every tile is taken, no goblin spawns.
 - Goblins stand still.
 - Each has hit points (`goblin_max_hp`), which are not shown on screen.
@@ -52,10 +56,11 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 - It deals damage once per pass: the cursor must leave and come back to hit again.
 - One swipe hits every goblin in its path.
 - Only moving the cursor deals damage. Dragging the view deals none, and a goblin brought under the cursor by zooming or dragging is not hit until the cursor leaves and comes back.
-- At zero hit points a goblin dies and is removed.
+- The area that can be hit is a 52x56 pixel rectangle matching the visible sprite (`goblin_hitbox`).
+- At zero hit points a goblin dies: it cannot be hit again, and is removed when its death animation ends.
 
 ### Gold
 
-- Killing a goblin gives gold (`goblin_gold_reward`).
+- Killing a goblin gives gold (`goblin_gold_reward`) at once, without waiting for the animation.
 - The total is shown in the top-left corner next to a yellow circle as a coin (`coin_radius`, `coin_color`, `gold_font_size`).
 - Gold is not saved between sessions.

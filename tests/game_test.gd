@@ -10,7 +10,11 @@ func make_config() -> GameConfig:
 	config.spawn_interval = 60.0
 	config.goblin_max_hp = 3
 	config.goblin_gold_reward = 5
-	config.goblin_size = 20.0
+	config.goblin_hitbox = Vector2(20, 20)
+	config.goblin_idle_fps = 5.0
+	config.goblin_death_fps = 50.0
+	config.goblin_hit_duration = 0.2
+	config.goblin_hit_shake = 3.0
 	config.goblin_spawn_radius = 0.0
 	config.cursor_damage = 1
 	config.arena_tiles = 4
