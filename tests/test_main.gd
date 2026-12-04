@@ -197,6 +197,11 @@ func test_shipped_config_loads_with_playable_values() -> void:
 	assert_gte(config.map_tiles.x, config.arena_tiles, "the working area fits across the map")
 	assert_gte(config.map_tiles.y, config.arena_tiles, "the working area fits down the map")
 	assert_between(config.min_visible_tiles, 1.0, config.max_visible_tiles, "zoom range")
+	assert_between(
+		config.default_visible_tiles,
+		config.min_visible_tiles,
+		config.max_visible_tiles,
+		"the starting zoom is within the range")
 	assert_gt(config.zoom_step, 1.0, "zoom_step")
 	assert_gt(config.zoom_smoothing, 0.0, "zoom_smoothing")
 	assert_gte(

@@ -22,7 +22,7 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 
 ### Camera
 
-- The game starts centred on the working area, fully zoomed in.
+- The game starts centred on the working area, with 10 tiles visible top to bottom (`default_visible_tiles`). How many are visible across depends on the screen's shape.
 - The mouse wheel zooms smoothly (`zoom_step`, `zoom_smoothing`), from 5 tiles visible top to bottom (`min_visible_tiles`) to 20 (`max_visible_tiles`).
 - Zooming is towards the cursor: the point under it stays put, except where the map's edge stops it.
 - Holding the left mouse button and moving drags the view, except when fully zoomed out.

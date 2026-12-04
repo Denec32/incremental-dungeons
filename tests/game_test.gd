@@ -16,6 +16,7 @@ func make_config() -> GameConfig:
 	config.arena_tiles = 4
 	config.tile_size = 50.0
 	config.map_tiles = Vector2i(12, 8)
+	config.default_visible_tiles = 4.0
 	config.min_visible_tiles = 4.0
 	config.max_visible_tiles = 8.0
 	config.zoom_step = 1.25

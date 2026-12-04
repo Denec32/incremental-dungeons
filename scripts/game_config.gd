@@ -24,6 +24,8 @@ extends Resource
 @export var map_tiles: Vector2i = Vector2i(36, 20)
 
 @export_group("Camera")
+## Tiles visible from the top of the screen to the bottom when the game starts.
+@export_range(1.0, 64.0, 0.5, "or_greater") var default_visible_tiles: float = 10.0
 ## Tiles visible from the top of the screen to the bottom when fully zoomed in.
 @export_range(1.0, 64.0, 0.5, "or_greater") var min_visible_tiles: float = 5.0
 ## Tiles visible from the top of the screen to the bottom when fully zoomed out.

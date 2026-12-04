@@ -20,10 +20,14 @@ func test_working_area_stays_on_whole_map_tiles() -> void:
 	assert_eq(arena.map_rect(), Rect2(-200, -200, 450, 400))
 
 
-func test_starts_zoomed_in_to_the_fewest_tiles() -> void:
+func test_default_starting_view_is_10_tiles() -> void:
+	assert_eq(GameConfig.new().default_visible_tiles, 10.0)
+
+
+func test_starts_at_the_default_zoom() -> void:
 	var config := make_config()
-	config.min_visible_tiles = 5.0
-	var main := add_main(config)
+	config.default_visible_tiles = 6.0
+	add_main(config)
 	var visible_height: float = (
 		get_viewport().get_visible_rect().size.y / get_viewport().get_canvas_transform().get_scale().y)
-	assert_almost_eq(visible_height, 250.0, 0.01)
+	assert_almost_eq(visible_height, 300.0, 0.01)

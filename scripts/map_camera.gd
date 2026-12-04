@@ -27,8 +27,8 @@ func setup(config: GameConfig, bounds: Rect2) -> void:
 	_max_tiles = config.max_visible_tiles
 	_zoom_step = config.zoom_step
 	_smoothing = config.zoom_smoothing
-	_visible_tiles = _min_tiles
-	_target_tiles = _min_tiles
+	_visible_tiles = config.default_visible_tiles
+	_target_tiles = config.default_visible_tiles
 	get_viewport().size_changed.connect(_apply)
 	_apply()
 
