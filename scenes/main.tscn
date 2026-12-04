@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Resource" path="res://config/game_config.tres" id="2_config"]
+[ext_resource type="Script" path="res://scripts/arena.gd" id="3_arena"]
+[ext_resource type="Script" path="res://scripts/coin_icon.gd" id="4_coin"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+config = ExtResource("2_config")
+
+[node name="Arena" type="Node2D" parent="."]
+script = ExtResource("3_arena")
+
+[node name="SpawnTimer" type="Timer" parent="."]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Gold" type="HBoxContainer" parent="HUD"]
+offset_left = 16.0
+offset_top = 16.0
+theme_override_constants/separation = 10
+
+[node name="CoinIcon" type="Control" parent="HUD/Gold"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4_coin")
+
+[node name="Amount" type="Label" parent="HUD/Gold"]
+layout_mode = 2
+text = "0"
