@@ -1,31 +1,31 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cib6ym1qxcuxp"]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
-[ext_resource type="Resource" path="res://config/game_config.tres" id="2_config"]
-[ext_resource type="Script" path="res://scripts/arena.gd" id="3_arena"]
-[ext_resource type="Script" path="res://scripts/coin_icon.gd" id="4_coin"]
+[ext_resource type="Script" uid="uid://bo3lrxe5t3aen" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Resource" uid="uid://1vooxul6ytao" path="res://config/game_config.tres" id="2_config"]
+[ext_resource type="Script" uid="uid://ba3mlc13nqkhv" path="res://scripts/arena.gd" id="3_arena"]
+[ext_resource type="Script" uid="uid://6v5hhoa56bfb" path="res://scripts/coin_icon.gd" id="4_coin"]
 
-[node name="Main" type="Node"]
+[node name="Main" type="Node" unique_id=1547705371]
 script = ExtResource("1_main")
 config = ExtResource("2_config")
 
-[node name="Arena" type="Node2D" parent="."]
+[node name="Arena" type="Node2D" parent="." unique_id=197225501]
 script = ExtResource("3_arena")
 
-[node name="SpawnTimer" type="Timer" parent="."]
+[node name="SpawnTimer" type="Timer" parent="." unique_id=654132399]
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1506540790]
 
-[node name="Gold" type="HBoxContainer" parent="HUD"]
+[node name="Gold" type="HBoxContainer" parent="HUD" unique_id=1508723436]
 offset_left = 16.0
 offset_top = 16.0
 theme_override_constants/separation = 10
 
-[node name="CoinIcon" type="Control" parent="HUD/Gold"]
+[node name="CoinIcon" type="Control" parent="HUD/Gold" unique_id=323724023]
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("4_coin")
 
-[node name="Amount" type="Label" parent="HUD/Gold"]
+[node name="Amount" type="Label" parent="HUD/Gold" unique_id=176847808]
 layout_mode = 2
 text = "0"
