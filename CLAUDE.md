@@ -22,6 +22,10 @@ Classify tasks by complexity and domain before execution.
 - Verify external agent outputs before integrating them.
 - Report failures and blockers explicitly.
 
+## Git
+
+This is a local-only repository. Do not push or add a remote.
+
 ## Test-Driven Development
 
 Implement every feature and bug fix test-first. This applies to delegated agents too.
