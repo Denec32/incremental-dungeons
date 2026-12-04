@@ -20,10 +20,10 @@ extends Resource
 @export_range(0, 1000, 1, "or_greater") var cursor_damage: int = 1
 
 @export_group("Arena")
-## Side length of the central square goblins spawn in.
-@export_range(16.0, 2048.0, 1.0, "or_greater") var arena_size: float = 400.0
-## The square is split into arena_tiles x arena_tiles tiles, one goblin per tile.
-@export_range(1, 64, 1, "or_greater") var arena_tiles: int = 9
+## The central square is arena_tiles x arena_tiles tiles, one goblin per tile.
+@export_range(1, 64, 1, "or_greater") var arena_tiles: int = 5
+## Side length of one tile, in pixels.
+@export_range(4.0, 512.0, 1.0, "or_greater") var tile_size: float = 44.0
 @export var arena_color: Color = Color(0.35, 0.35, 0.35)
 @export var background_color: Color = Color.BLACK
 

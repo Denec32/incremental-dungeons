@@ -11,8 +11,9 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 ### Screen
 
 - The background is black (`background_color`).
-- A grey square sits in the middle of the screen (`arena_size`, `arena_color`).
-- The square is a map of 9x9 tiles (`arena_tiles`). 
+- A grey square sits in the middle of the screen (`arena_color`).
+- The square is a map of 5x5 tiles. The number of tiles per side is configurable (`arena_tiles`).
+- The square is made of its tiles: its size on screen is the number of tiles per side times the size of a tile (`tile_size`).
 - For debugging, tiles are outlined (`debug_tile_borders`, `debug_tile_border_color`). Release exports never draw the outlines.
 
 ### Goblins

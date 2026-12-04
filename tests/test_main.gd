@@ -28,6 +28,13 @@ func test_arena_is_centred_on_screen() -> void:
 	assert_eq(arena_of(main).position, get_viewport().get_visible_rect().size / 2.0)
 
 
+func test_square_is_as_big_as_its_tiles() -> void:
+	var config := make_config()
+	config.arena_tiles = 3
+	config.tile_size = 40.0
+	assert_eq(arena_of(add_main(config)).side_length(), 120.0)
+
+
 func test_debug_tile_borders_follow_the_config() -> void:
 	var config := make_config()
 	config.debug_tile_borders = true
@@ -50,7 +57,7 @@ func test_goblins_spawn_fully_inside_arena() -> void:
 
 func test_goblins_spawn_at_tile_centres() -> void:
 	var main := add_main()
-	# A 200 arena split into 4x4 tiles has tiles of 50.
+	# 4x4 tiles of 50 make a 200 square.
 	var centres := [-75.0, -25.0, 25.0, 75.0]
 	var off_centre := 0
 	for i in 100:
@@ -169,14 +176,19 @@ func test_hud_uses_configured_sizes() -> void:
 	assert_eq(main.get_node("HUD/Gold/Amount").get_theme_font_size("font_size"), 24)
 
 
+func test_map_is_5_by_5_tiles_by_default() -> void:
+	# Checks the default, so changing the size in game_config.tres does not break it.
+	assert_eq(GameConfig.new().arena_tiles, 5)
+
+
 func test_shipped_config_loads_with_playable_values() -> void:
 	var config: GameConfig = load("res://config/game_config.tres")
 	assert_not_null(config)
 	assert_gt(config.spawn_interval, 0.0, "spawn_interval")
 	assert_gt(config.goblin_max_hp, 0, "goblin_max_hp")
 	assert_gt(config.cursor_damage, 0, "cursor_damage")
-	assert_eq(config.arena_tiles, 9, "arena_tiles")
+	assert_gt(config.arena_tiles, 0, "arena_tiles")
 	assert_gte(
-		config.arena_size / config.arena_tiles,
+		config.tile_size,
 		config.goblin_size + 2.0 * config.goblin_spawn_radius,
 		"an off-centre goblin fits in its tile")

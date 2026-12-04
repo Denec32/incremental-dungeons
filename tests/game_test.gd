@@ -13,8 +13,8 @@ func make_config() -> GameConfig:
 	config.goblin_size = 20.0
 	config.goblin_spawn_radius = 0.0
 	config.cursor_damage = 1
-	config.arena_size = 200.0
 	config.arena_tiles = 4
+	config.tile_size = 50.0
 	config.debug_tile_borders = false
 	config.coin_radius = 10.0
 	config.gold_font_size = 24
