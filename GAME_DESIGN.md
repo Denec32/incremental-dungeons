@@ -14,7 +14,7 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 
 ### Map
 
-- The map is 36 tiles wide and 20 tall (`map_tiles`). Tiles are square (`tile_size`).
+- The map is 36 tiles wide and 20 tall (`map_tiles`). Tiles are 64x64 pixels (`tile_size`).
 - The working area is a grey square of 5x5 tiles in the middle of the map (`arena_color`, `arena_tiles`). Goblins only appear there. It is meant to be expandable later; expanding it is not implemented.
 - The working area lies on whole map tiles. The spare tiles do not split evenly, so it is half a tile left of and above the map's exact centre.
 - Outside the working area the map is black.

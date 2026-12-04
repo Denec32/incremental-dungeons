@@ -37,7 +37,7 @@ extends Resource
 ## The working area in the middle of the map is arena_tiles x arena_tiles tiles, one goblin per tile.
 @export_range(1, 64, 1, "or_greater") var arena_tiles: int = 5
 ## Side length of one tile, in pixels.
-@export_range(4.0, 512.0, 1.0, "or_greater") var tile_size: float = 44.0
+@export_range(4.0, 512.0, 1.0, "or_greater") var tile_size: float = 64.0
 @export var arena_color: Color = Color(0.35, 0.35, 0.35)
 @export var background_color: Color = Color.BLACK
 
