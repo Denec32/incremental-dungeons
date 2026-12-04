@@ -16,6 +16,7 @@ var hp: int
 var tile: Vector2i
 var _gold_reward: int
 var _hitbox: Vector2
+var _sword_hitbox: Vector2
 var _cursor_inside := false
 var _sprite: AnimatedSprite2D
 var _hit_duration: float
@@ -28,6 +29,7 @@ func setup(config: GameConfig) -> void:
 	hp = config.goblin_max_hp
 	_gold_reward = config.goblin_gold_reward
 	_hitbox = config.goblin_hitbox
+	_sword_hitbox = config.sword_hitbox
 	_hit_duration = config.goblin_hit_duration
 	_hit_color = config.goblin_hit_color
 	_hit_shake = config.goblin_hit_shake
@@ -67,20 +69,27 @@ func get_rect() -> Rect2:
 	return Rect2(position - _hitbox / 2.0, _hitbox)
 
 
-## Records where the cursor already is, so a goblin spawning under it is not hit
-## until the cursor leaves and comes back.
+## Records where the cursor already is, so a goblin spawning under the sword is not hit
+## until the sword leaves and comes back.
 func init_cursor(point: Vector2) -> void:
-	_cursor_inside = get_rect().has_point(point)
+	_cursor_inside = _reach().has_point(point)
 
 
-## Applies damage once per pass of the cursor, which moved from `from` to `to`.
+## Applies damage once per pass of the sword, as the cursor moved from `from` to `to`.
 ## Testing the whole segment means fast swipes cannot skip over the goblin.
 func sweep_cursor(from: Vector2, to: Vector2, damage: int) -> void:
-	var rect := get_rect()
+	var rect := _reach()
 	var inside := rect.has_point(to)
 	if not _cursor_inside and (inside or _segment_crosses(rect, from, to)):
 		take_damage(damage)
 	_cursor_inside = inside
+
+
+## Where the cursor can be for the sword to overlap the hitbox.
+func _reach() -> Rect2:
+	return get_rect().grow_individual(
+			_sword_hitbox.x / 2.0, _sword_hitbox.y / 2.0,
+			_sword_hitbox.x / 2.0, _sword_hitbox.y / 2.0)
 
 
 func take_damage(amount: int) -> void:

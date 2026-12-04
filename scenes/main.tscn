@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://ba3mlc13nqkhv" path="res://scripts/arena.gd" id="3_arena"]
 [ext_resource type="Script" uid="uid://6v5hhoa56bfb" path="res://scripts/coin_icon.gd" id="4_coin"]
 [ext_resource type="Script" uid="uid://drags3d0og6og" path="res://scripts/map_camera.gd" id="5_camera"]
+[ext_resource type="Script" path="res://scripts/sword.gd" id="6_sword"]
 
 [node name="Main" type="Node" unique_id=1547705371]
 script = ExtResource("1_main")
@@ -15,6 +16,9 @@ script = ExtResource("3_arena")
 
 [node name="Camera" type="Camera2D" parent="."]
 script = ExtResource("5_camera")
+
+[node name="Sword" type="Sprite2D" parent="."]
+script = ExtResource("6_sword")
 
 [node name="SpawnTimer" type="Timer" parent="." unique_id=654132399]
 

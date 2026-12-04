@@ -25,8 +25,10 @@ extends Resource
 @export_range(0.0, 64.0, 0.5, "or_greater") var goblin_spawn_radius: float = 3.0
 
 @export_group("Cursor")
-## Damage dealt each time the cursor enters or crosses a goblin (m).
+## Damage dealt each time the sword enters or crosses a goblin (m).
 @export_range(0, 1000, 1, "or_greater") var cursor_damage: int = 1
+## Size of the sword's area that hits, centred on the cursor. Matches the visible sword.
+@export var sword_hitbox: Vector2 = Vector2(18, 56)
 
 @export_group("Map")
 ## Width and height of the whole map, in tiles.

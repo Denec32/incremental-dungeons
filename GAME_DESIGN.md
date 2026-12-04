@@ -50,13 +50,22 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 - Goblins stand still.
 - Each has hit points (`goblin_max_hp`), which are not shown on screen.
 
+### Sword cursor
+
+- A plain pixel art sword stands in for the mouse cursor: pointing straight up, with one bright edge and one darker edge. The image is 32x32, in `assets/cursor/sword_upright.png`, shown at 2x like the tiles.
+- The visible sword is 18x56 pixels, as tall as a goblin. It is centred on the mouse position.
+- It is part of the map, so it grows and shrinks with the camera zoom.
+- Moving right mirrors it, putting the bright edge on the right. Moving left puts the bright edge on the left, as it starts. Moving straight up or down keeps it as it was.
+- The system cursor is hidden. The sword is hidden until the mouse first moves, while it is outside the window, and while dragging the view (moving with the left button held). It comes back when the button is released.
+
 ### Attacking
 
-- Moving the cursor into or across a goblin deals m damage (`cursor_damage`). No click is needed.
-- It deals damage once per pass: the cursor must leave and come back to hit again.
+- Moving the sword into or across a goblin deals m damage (`cursor_damage`). No click is needed.
+- The whole sword hits: an 18x56 rectangle around it (`sword_hitbox`).
+- It deals damage once per pass: the sword must leave and come back to hit again.
 - One swipe hits every goblin in its path.
-- Only moving the cursor deals damage. Dragging the view deals none, and a goblin brought under the cursor by zooming or dragging is not hit until the cursor leaves and comes back.
-- The area that can be hit is a 52x56 pixel rectangle matching the visible sprite (`goblin_hitbox`).
+- Only moving the mouse deals damage. Dragging the view deals none, and a goblin brought under the sword by zooming or dragging is not hit until the sword leaves and comes back.
+- The area of a goblin that can be hit is a 52x56 pixel rectangle matching the visible sprite (`goblin_hitbox`).
 - At zero hit points a goblin dies: it cannot be hit again, and is removed when its death animation ends.
 
 ### Gold

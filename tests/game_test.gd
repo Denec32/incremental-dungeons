@@ -17,6 +17,8 @@ func make_config() -> GameConfig:
 	config.goblin_hit_shake = 3.0
 	config.goblin_spawn_radius = 0.0
 	config.cursor_damage = 1
+	# A point, so tests can aim exactly. Tests of the sword's size set their own.
+	config.sword_hitbox = Vector2.ZERO
 	config.arena_tiles = 4
 	config.tile_size = 50.0
 	config.map_tiles = Vector2i(12, 8)
