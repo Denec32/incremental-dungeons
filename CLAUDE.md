@@ -24,7 +24,7 @@ Classify tasks by complexity and domain before execution.
 
 ## Git
 
-This is a local-only repository. Do not push or add a remote.
+The remote `origin` is a private GitHub repository. Push only when the user asks.
 
 ## Test-Driven Development
 
