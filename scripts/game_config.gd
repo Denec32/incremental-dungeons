@@ -74,3 +74,11 @@ extends Resource
 @export_range(0, 16, 1, "or_greater") var skill_arena_tiles_per_tier: int = 1
 ## How dark the game gets on the skills tab: 0 is not at all, 1 is black.
 @export_range(0.0, 1.0, 0.01) var skills_dim: float = 0.5
+
+@export_group("Bestiary")
+## Goblins that must have been killed to unlock each paragraph, in order.
+@export var bestiary_unlock_kills: PackedInt32Array = PackedInt32Array([10, 100, 1000])
+## Gold price of each upgrade tier of a paragraph, in order. Its length is the number of tiers.
+@export var bestiary_costs: PackedInt32Array = PackedInt32Array([10, 50, 500])
+## Chance that a kill gives double gold, at each tier of the first paragraph.
+@export var bestiary_double_gold_chances: PackedFloat32Array = PackedFloat32Array([0.1, 0.2, 0.3])

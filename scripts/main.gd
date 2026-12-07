@@ -7,19 +7,23 @@ const GOBLIN_SCENE := preload("res://scenes/goblin.tscn")
 
 var gold := 0
 var skills: Skills
+var bestiary: Bestiary
 var _last_cursor := Vector2.ZERO
 var _has_last_cursor := false
 var _dragging := false
-var _skills_open := false
+## The tab covering the game, if one is open.
+var _open_tab: Control
 
 @onready var _arena: Arena = $Arena
-@onready var _sword: Sword = $Sword
+@onready var _sword: Sword = $SwordLayer/Sword
 @onready var _camera: MapCamera = $Camera
 @onready var _spawn_timer: Timer = $SpawnTimer
 @onready var _coin_icon: CoinIcon = $HUD/Gold/CoinIcon
 @onready var _gold_label: Label = $HUD/Gold/Amount
 @onready var _skills_button: Button = $HUD/SkillsButton
 @onready var _skills_screen: SkillsScreen = $HUD/SkillsScreen
+@onready var _bestiary_button: Button = $HUD/BestiaryButton
+@onready var _bestiary_screen: BestiaryScreen = $HUD/BestiaryScreen
 
 
 func _ready() -> void:
@@ -35,6 +39,12 @@ func _ready() -> void:
 	ButtonStyle.apply(_skills_button)
 	_skills_button.text = "Skills"
 	_skills_button.pressed.connect(toggle_skills)
+	bestiary = Bestiary.new(config.bestiary_unlock_kills, config.bestiary_costs)
+	_bestiary_screen.setup(config)
+	_bestiary_screen.upgrade_pressed.connect(buy_upgrade)
+	ButtonStyle.apply(_bestiary_button)
+	_bestiary_button.text = "Bestiary"
+	_bestiary_button.pressed.connect(toggle_bestiary)
 	_update_gold_label()
 
 	_camera.view_changed.connect(_on_view_changed)
@@ -49,7 +59,7 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _skills_open:
+	if _open_tab != null:
 		return
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
@@ -135,20 +145,22 @@ func spawn_goblin() -> Goblin:
 	# The square root spreads spawns evenly over the circle instead of bunching them in the middle.
 	var offset := Vector2.from_angle(randf() * TAU) * sqrt(randf()) * config.goblin_spawn_radius
 	goblin.position = _arena.tile_center(tile) + offset
-	goblin.died.connect(_on_goblin_died)
+	goblin.died.connect(_on_enemy_died.bind(Bestiary.GOBLIN))
 	_arena.add_child(goblin)
 	goblin.init_cursor(_arena.get_local_mouse_position())
 	return goblin
 
 
-func _on_goblin_died(reward: int) -> void:
-	gold += reward
+func _on_enemy_died(reward: int, id: StringName) -> void:
+	bestiary.record_kill(id)
+	gold += reward * (2 if _rolls_double_gold(id) else 1)
 	_update_gold_label()
 
 
 func _update_gold_label() -> void:
 	_gold_label.text = str(gold)
 	_skills_screen.refresh(skills, gold)
+	_bestiary_screen.refresh(bestiary, gold)
 
 
 ## Damage of each hit: the base plus what weapon damage adds.
@@ -161,15 +173,26 @@ func spawn_interval() -> float:
 	return config.spawn_interval * pow(config.skill_spawn_interval_factor, skills.tier(Skills.SPAWN_RATE))
 
 
-## Shows or hides the skills tab. The game goes on behind it, but the sword is put away
-## and the system cursor comes back for it.
+## Shows or hides the skills tab.
 func toggle_skills() -> void:
-	_skills_open = not _skills_open
-	_skills_screen.visible = _skills_open
+	_toggle_tab(_skills_screen)
+
+
+## Shows or hides the bestiary tab.
+func toggle_bestiary() -> void:
+	_toggle_tab(_bestiary_screen)
+
+
+## Opens a tab, closing the other, or closes it if it is open. The game goes on behind it,
+## but the sword is put away and the system cursor comes back for it.
+func _toggle_tab(tab: Control) -> void:
+	_open_tab = null if _open_tab == tab else tab
+	_skills_screen.visible = _open_tab == _skills_screen
+	_bestiary_screen.visible = _open_tab == _bestiary_screen
 	_dragging = false
 	_has_last_cursor = false
 	_sword.hide()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _skills_open else Input.MOUSE_MODE_HIDDEN
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if _open_tab == null else Input.MOUSE_MODE_VISIBLE
 
 
 ## Buys the next tier of a skill, if there is one and there is gold for it.
@@ -190,3 +213,20 @@ func _grow_arena() -> void:
 	var tiles := config.arena_tiles + skills.tier(Skills.MAP_SIZE) * config.skill_arena_tiles_per_tier
 	var shift := _arena.resize(tiles)
 	_camera.rebase(shift, _arena.map_rect())
+
+## Upgrades a bestiary paragraph, if it is unlocked, not maxed and there is gold for it.
+func buy_upgrade(id: StringName, paragraph: int) -> void:
+	if not bestiary.is_unlocked(id, paragraph) or bestiary.is_maxed(id, paragraph):
+		return
+	var cost := bestiary.next_cost(id, paragraph)
+	if cost > gold:
+		return
+	gold -= cost
+	bestiary.raise(id, paragraph)
+	_update_gold_label()
+
+
+## Whether this kill gives double gold, by the chance the first paragraph's tier gives.
+func _rolls_double_gold(id: StringName) -> bool:
+	var tier := bestiary.tier(id, Bestiary.DOUBLE_GOLD)
+	return tier > 0 and randf() < config.bestiary_double_gold_chances[tier - 1]

@@ -54,7 +54,7 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 
 - A plain pixel art sword stands in for the mouse cursor: pointing straight up, with one bright edge and one darker edge. The image is 32x32, in `assets/cursor/sword_upright.png`, shown at 2x like the tiles.
 - The visible sword is 18x56 pixels, as tall as a goblin. It is centred on the mouse position.
-- It is part of the map, so it grows and shrinks with the camera zoom.
+- It is part of the map, so it grows and shrinks with the camera zoom. It is drawn above the buttons.
 - Moving right mirrors it, putting the bright edge on the right. Moving left puts the bright edge on the left, as it starts. Moving straight up or down keeps it as it was.
 - The system cursor is hidden. The sword is hidden until the mouse first moves, while it is outside the window, and while dragging the view (moving with the left button held). It comes back when the button is released.
 
@@ -86,3 +86,16 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 - Map size: each tier adds 1 tile to the working area's width and height (`skill_arena_tiles_per_tier`), so 5x5 becomes 6x6, 7x7 and 8x8. It grows around the same centre, the ring of rocks moves out with it, and the whole map and the goblins on it stay where they are. The map itself stays 36x20.
 - The Skills button and the squares are solid (not see-through) with a light border, brighter under the mouse and dark grey when disabled, so they read as buttons.
 - Skills are not saved between sessions.
+
+### Bestiary
+
+- A button labelled Bestiary sits just above the Skills button. Pressing it opens the bestiary tab, and pressing it again closes it. Opening one tab closes the other.
+- The tab behaves like the skills tab: the game is darkened (`skills_dim`) but keeps running, the sword is hidden, and there are no hits, zoom or dragging.
+- The tab looks like an open book, in solid colours: a brown cover, two cream pages with a dark spine between them, dark ink text and tan buttons.
+- The tab has a list of enemies on the left and the chosen enemy's page on the right, 1 part wide to 5. Only the goblin exists so far.
+- A page has the enemy's picture at the top, then a short description (placeholder lorem ipsum for the goblin), then three paragraphs.
+- A paragraph is locked until enough goblins are killed: 10, 100 and 1000 (`bestiary_unlock_kills`). While locked it is a big disabled button saying how many more to kill.
+- An unlocked paragraph can be upgraded 3 times for gold, costing 10, 50 and 500 (`bestiary_costs`). The button is greyed out when it cannot be afforded or is maxed.
+- Goblin paragraph 1: chance that a kill gives double gold, 10%, 20%, 30% by tier (`bestiary_double_gold_chances`).
+- Goblin paragraphs 2 and 3: placeholder lorem ipsum, upgradable but with no effect yet.
+- Kills and upgrades are not saved between sessions.

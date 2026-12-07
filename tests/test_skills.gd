@@ -183,15 +183,15 @@ func test_map_size_puts_the_ring_around_the_bigger_area() -> void:
 
 func test_opening_the_tab_hides_the_sword() -> void:
 	move_mouse(Vector2(10, 10))
-	assert_true(main.get_node("Sword").visible)
+	assert_true(main.get_node("SwordLayer/Sword").visible)
 	open()
-	assert_false(main.get_node("Sword").visible)
+	assert_false(main.get_node("SwordLayer/Sword").visible)
 
 
 func test_the_sword_stays_hidden_after_closing_until_the_mouse_moves() -> void:
 	open()
 	open()
-	assert_false(main.get_node("Sword").visible, "until the mouse moves")
+	assert_false(main.get_node("SwordLayer/Sword").visible, "until the mouse moves")
 
 
 func test_mouse_moves_deal_no_damage_while_the_tab_is_open() -> void:

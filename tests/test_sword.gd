@@ -3,7 +3,7 @@ extends "res://tests/game_test.gd"
 
 
 func test_sword_is_drawn_at_the_same_pixel_size_as_the_tiles() -> void:
-	var sword: Sprite2D = add_main().get_node_or_null("Sword")
+	var sword: Sprite2D = add_main().get_node_or_null("SwordLayer/Sword")
 	assert_not_null(sword)
 	if sword == null:
 		return
@@ -31,7 +31,7 @@ func screen_size() -> Vector2:
 
 
 func test_sword_appears_where_the_cursor_moves() -> void:
-	var sword: Sword = add_main().get_node("Sword")
+	var sword: Sword = add_main().get_node("SwordLayer/Sword")
 	assert_false(sword.visible, "hidden until the cursor is known")
 	var cursor := screen_size() * Vector2(0.3, 0.6)
 	move_mouse(cursor)
@@ -40,7 +40,7 @@ func test_sword_appears_where_the_cursor_moves() -> void:
 
 
 func test_sword_is_hidden_while_dragging() -> void:
-	var sword: Sword = add_main().get_node("Sword")
+	var sword: Sword = add_main().get_node("SwordLayer/Sword")
 	var from := screen_size() / 2.0
 	move_mouse(from)
 	var to := from + Vector2(40, 30)
@@ -57,7 +57,7 @@ func release_left_button(at: Vector2) -> void:
 
 
 func test_sword_comes_back_when_the_drag_ends() -> void:
-	var sword: Sword = add_main().get_node("Sword")
+	var sword: Sword = add_main().get_node("SwordLayer/Sword")
 	var from := screen_size() / 2.0
 	var to := from + Vector2(40, 30)
 	move_mouse(to, to - from, MOUSE_BUTTON_MASK_LEFT)
@@ -73,12 +73,12 @@ func test_zooming_during_a_drag_keeps_the_sword_hidden() -> void:
 	var camera: MapCamera = main.get_node("Camera")
 	camera.zoom_by(1, from)
 	camera.advance(10.0)
-	assert_false(main.get_node("Sword").visible)
+	assert_false(main.get_node("SwordLayer/Sword").visible)
 
 
 func test_sword_stays_under_the_cursor_and_grows_when_zooming_in() -> void:
 	var main := add_main()
-	var sword: Sword = main.get_node("Sword")
+	var sword: Sword = main.get_node("SwordLayer/Sword")
 	var camera: MapCamera = main.get_node("Camera")
 	camera.zoom_by(1, screen_size() / 2.0)
 	camera.advance(10.0)
@@ -96,11 +96,11 @@ func test_sword_is_hidden_when_the_cursor_leaves_the_window() -> void:
 	var main := add_main()
 	move_mouse(screen_size() / 2.0)
 	main.notification(Node.NOTIFICATION_WM_MOUSE_EXIT)
-	assert_false(main.get_node("Sword").visible)
+	assert_false(main.get_node("SwordLayer/Sword").visible)
 
 
 func test_the_visible_sword_is_centred_on_the_cursor() -> void:
-	var sword: Sword = add_main().get_node("Sword")
+	var sword: Sword = add_main().get_node("SwordLayer/Sword")
 	var used := Rect2(sword.texture.get_image().get_used_rect())
 	# The sprite is centred, then shifted by its offset, in art pixels.
 	var from_cursor := used.get_center() - sword.texture.get_size() / 2.0 + sword.offset
@@ -154,7 +154,7 @@ func test_a_sword_passing_clear_of_a_goblin_does_not_hit() -> void:
 
 
 func test_sword_is_mirrored_when_the_cursor_moves_right() -> void:
-	var sword: Sword = add_main().get_node("Sword")
+	var sword: Sword = add_main().get_node("SwordLayer/Sword")
 	var middle := screen_size() / 2.0
 	move_mouse(middle)
 	assert_false(sword.flip_h, "as drawn before it has moved")
@@ -165,7 +165,7 @@ func test_sword_is_mirrored_when_the_cursor_moves_right() -> void:
 
 
 func test_moving_straight_up_or_down_keeps_the_side_the_sword_faces() -> void:
-	var sword: Sword = add_main().get_node("Sword")
+	var sword: Sword = add_main().get_node("SwordLayer/Sword")
 	var middle := screen_size() / 2.0
 	move_mouse(middle)
 	move_mouse(middle + Vector2(30, 0))
@@ -174,7 +174,7 @@ func test_moving_straight_up_or_down_keeps_the_side_the_sword_faces() -> void:
 
 
 func test_the_mirrored_sword_is_still_centred_on_the_cursor() -> void:
-	var sword: Sword = add_main().get_node("Sword")
+	var sword: Sword = add_main().get_node("SwordLayer/Sword")
 	move_mouse(screen_size() / 2.0)
 	move_mouse(screen_size() / 2.0 + Vector2(30, 0))
 	var image := sword.texture.get_image()
@@ -183,3 +183,10 @@ func test_the_mirrored_sword_is_still_centred_on_the_cursor() -> void:
 	var used := Rect2(image.get_used_rect())
 	assert_true(sword.flip_h)
 	assert_eq(used.get_center() - sword.texture.get_size() / 2.0 + sword.offset, Vector2.ZERO)
+
+
+func test_sword_is_drawn_above_the_buttons_and_still_moves_with_the_map() -> void:
+	var main := add_main()
+	var layer: CanvasLayer = main.get_node("SwordLayer")
+	assert_gt(layer.layer, main.get_node("HUD").layer, "above the HUD")
+	assert_true(layer.follow_viewport_enabled, "part of the map")

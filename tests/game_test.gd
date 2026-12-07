@@ -35,6 +35,10 @@ func make_config() -> GameConfig:
 	config.skill_damage_per_tier = 1
 	config.skill_arena_tiles_per_tier = 1
 	config.skills_dim = 0.5
+	config.bestiary_unlock_kills = PackedInt32Array([2, 4, 6])
+	config.bestiary_costs = PackedInt32Array([10, 50, 500])
+	# Tier 1 never doubles, tiers 2 and 3 always do, so tests need no luck.
+	config.bestiary_double_gold_chances = PackedFloat32Array([0.0, 1.0, 1.0])
 	return config
 
 

@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://drags3d0og6og" path="res://scripts/map_camera.gd" id="5_camera"]
 [ext_resource type="Script" path="res://scripts/sword.gd" id="6_sword"]
 [ext_resource type="Script" path="res://scripts/skills_screen.gd" id="7_skills"]
+[ext_resource type="Script" path="res://scripts/bestiary_screen.gd" id="8_bestiary"]
 
 [node name="Main" type="Node" unique_id=1547705371]
 script = ExtResource("1_main")
@@ -18,7 +19,11 @@ script = ExtResource("3_arena")
 [node name="Camera" type="Camera2D" parent="."]
 script = ExtResource("5_camera")
 
-[node name="Sword" type="Sprite2D" parent="."]
+[node name="SwordLayer" type="CanvasLayer" parent="."]
+layer = 10
+follow_viewport_enabled = true
+
+[node name="Sword" type="Sprite2D" parent="SwordLayer"]
 script = ExtResource("6_sword")
 
 [node name="SpawnTimer" type="Timer" parent="." unique_id=654132399]
@@ -33,6 +38,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("7_skills")
+
+[node name="BestiaryScreen" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("8_bestiary")
 
 [node name="Gold" type="HBoxContainer" parent="HUD" unique_id=1508723436]
 offset_left = 16.0
@@ -58,3 +72,15 @@ offset_right = 136.0
 offset_bottom = -16.0
 grow_vertical = 0
 text = "Skills"
+
+
+[node name="BestiaryButton" type="Button" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -120.0
+offset_right = 136.0
+offset_bottom = -72.0
+grow_vertical = 0
+text = "Bestiary"
