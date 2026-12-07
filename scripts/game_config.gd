@@ -62,3 +62,15 @@ extends Resource
 @export_range(2.0, 128.0, 1.0, "or_greater") var coin_radius: float = 14.0
 @export var coin_color: Color = Color(1.0, 0.84, 0.0)
 @export_range(8, 128, 1, "or_greater") var gold_font_size: int = 28
+
+@export_group("Skills")
+## Gold price of each tier of a skill, in order. Its length is the number of tiers.
+@export var skill_costs: PackedInt32Array = PackedInt32Array([10, 50, 500])
+## Each spawn rate tier multiplies the time between spawns by this.
+@export_range(0.05, 1.0, 0.01) var skill_spawn_interval_factor: float = 0.75
+## Damage added to each hit by each weapon damage tier.
+@export_range(0, 1000, 1, "or_greater") var skill_damage_per_tier: int = 1
+## Tiles added to the working area's width and height by each map size tier.
+@export_range(0, 16, 1, "or_greater") var skill_arena_tiles_per_tier: int = 1
+## How dark the game gets on the skills tab: 0 is not at all, 1 is black.
+@export_range(0.0, 1.0, 0.01) var skills_dim: float = 0.5

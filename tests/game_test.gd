@@ -30,6 +30,11 @@ func make_config() -> GameConfig:
 	config.debug_tile_borders = false
 	config.coin_radius = 10.0
 	config.gold_font_size = 24
+	config.skill_costs = PackedInt32Array([10, 50, 500])
+	config.skill_spawn_interval_factor = 0.5
+	config.skill_damage_per_tier = 1
+	config.skill_arena_tiles_per_tier = 1
+	config.skills_dim = 0.5
 	return config
 
 

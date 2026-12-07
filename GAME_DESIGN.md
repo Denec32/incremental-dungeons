@@ -73,3 +73,16 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 - Killing a goblin gives gold (`goblin_gold_reward`) at once, without waiting for the animation.
 - The total is shown in the top-left corner next to a yellow circle as a coin (`coin_radius`, `coin_color`, `gold_font_size`).
 - Gold is not saved between sessions.
+
+### Skills
+
+- A button labelled Skills sits in the bottom-left corner. Pressing it opens the skills tab, and pressing it again closes it.
+- The tab shows a grid of squares, in no particular order: spawn rate, weapon damage and map size. Each shows its name, its tier out of 3, and the gold price of the next tier, or MAX.
+- Each skill has 3 tiers, costing 10, 50 and 500 gold (`skill_costs`). Buying takes the gold at once. A square is greyed out when it cannot be afforded or is maxed.
+- While the tab is open the game is darkened by 50% (`skills_dim`) but not paused: goblins keep spawning. The gold stays bright.
+- The sword is hidden and the normal mouse pointer comes back. No hits are dealt, and the wheel does not zoom nor does dragging move the view. On closing, the sword is hidden until the mouse moves.
+- Spawn rate: each tier multiplies the time between spawns by 0.75 (`skill_spawn_interval_factor`).
+- Weapon damage: each tier adds 1 damage to each hit (`skill_damage_per_tier`).
+- Map size: each tier adds 1 tile to the working area's width and height (`skill_arena_tiles_per_tier`), so 5x5 becomes 6x6, 7x7 and 8x8. It grows around the same centre, the ring of rocks moves out with it, and the whole map and the goblins on it stay where they are. The map itself stays 36x20.
+- The Skills button and the squares are solid (not see-through) with a light border, brighter under the mouse and dark grey when disabled, so they read as buttons.
+- Skills are not saved between sessions.

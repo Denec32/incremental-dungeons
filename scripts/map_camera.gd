@@ -33,6 +33,12 @@ func setup(config: GameConfig, bounds: Rect2) -> void:
 	_apply()
 
 
+## The map was re-based: what the camera looks at moved by `shift` and the map is now `bounds`.
+func rebase(shift: Vector2, bounds: Rect2) -> void:
+	_bounds = bounds
+	_move_to(position + shift)
+
+
 ## Positive notches zoom out, negative notches zoom in. The view eases there over time,
 ## around the `anchor` screen position.
 func zoom_by(notches: int, anchor: Vector2) -> void:

@@ -6,9 +6,11 @@ const GOBLIN_SCENE := preload("res://scenes/goblin.tscn")
 @export var config: GameConfig
 
 var gold := 0
+var skills: Skills
 var _last_cursor := Vector2.ZERO
 var _has_last_cursor := false
 var _dragging := false
+var _skills_open := false
 
 @onready var _arena: Arena = $Arena
 @onready var _sword: Sword = $Sword
@@ -16,6 +18,8 @@ var _dragging := false
 @onready var _spawn_timer: Timer = $SpawnTimer
 @onready var _coin_icon: CoinIcon = $HUD/Gold/CoinIcon
 @onready var _gold_label: Label = $HUD/Gold/Amount
+@onready var _skills_button: Button = $HUD/SkillsButton
+@onready var _skills_screen: SkillsScreen = $HUD/SkillsScreen
 
 
 func _ready() -> void:
@@ -25,6 +29,12 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	_coin_icon.setup(config)
 	_gold_label.add_theme_font_size_override("font_size", config.gold_font_size)
+	skills = Skills.new(config.skill_costs)
+	_skills_screen.setup(config)
+	_skills_screen.skill_pressed.connect(buy_skill)
+	ButtonStyle.apply(_skills_button)
+	_skills_button.text = "Skills"
+	_skills_button.pressed.connect(toggle_skills)
 	_update_gold_label()
 
 	_camera.view_changed.connect(_on_view_changed)
@@ -39,6 +49,8 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _skills_open:
+		return
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			drag_map(event.position, event.relative)
@@ -72,7 +84,7 @@ func move_cursor(screen_position: Vector2) -> void:
 	_has_last_cursor = true
 	_hold_sword()
 	for goblin: Goblin in _arena.get_children():
-		goblin.sweep_cursor(_to_arena(from), _to_arena(screen_position), config.cursor_damage)
+		goblin.sweep_cursor(_to_arena(from), _to_arena(screen_position), cursor_damage())
 
 
 ## Drags the view. The sword is put away and deals no damage while doing so.
@@ -136,3 +148,45 @@ func _on_goblin_died(reward: int) -> void:
 
 func _update_gold_label() -> void:
 	_gold_label.text = str(gold)
+	_skills_screen.refresh(skills, gold)
+
+
+## Damage of each hit: the base plus what weapon damage adds.
+func cursor_damage() -> int:
+	return config.cursor_damage + skills.tier(Skills.WEAPON_DAMAGE) * config.skill_damage_per_tier
+
+
+## Seconds between spawns: the base, shortened by each tier of spawn rate.
+func spawn_interval() -> float:
+	return config.spawn_interval * pow(config.skill_spawn_interval_factor, skills.tier(Skills.SPAWN_RATE))
+
+
+## Shows or hides the skills tab. The game goes on behind it, but the sword is put away
+## and the system cursor comes back for it.
+func toggle_skills() -> void:
+	_skills_open = not _skills_open
+	_skills_screen.visible = _skills_open
+	_dragging = false
+	_has_last_cursor = false
+	_sword.hide()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _skills_open else Input.MOUSE_MODE_HIDDEN
+
+
+## Buys the next tier of a skill, if there is one and there is gold for it.
+func buy_skill(id: StringName) -> void:
+	if skills.is_maxed(id) or skills.next_cost(id) > gold:
+		return
+	gold -= skills.next_cost(id)
+	skills.raise(id)
+	match id:
+		Skills.SPAWN_RATE:
+			_spawn_timer.wait_time = spawn_interval()
+		Skills.MAP_SIZE:
+			_grow_arena()
+	_update_gold_label()
+
+
+func _grow_arena() -> void:
+	var tiles := config.arena_tiles + skills.tier(Skills.MAP_SIZE) * config.skill_arena_tiles_per_tier
+	var shift := _arena.resize(tiles)
+	_camera.rebase(shift, _arena.map_rect())

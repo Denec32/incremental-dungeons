@@ -23,7 +23,7 @@ var _tile_size: float
 var _tiles: int
 var _debug_borders: bool
 var _debug_border_color: Color
-## Image per tile, by tile position.
+## Image per tile, by tile position, ring included.
 var _textures := {}
 
 
@@ -35,11 +35,46 @@ func setup(config: GameConfig) -> void:
 	_debug_border_color = config.debug_tile_border_color
 	texture_filter = TEXTURE_FILTER_NEAREST
 	_textures.clear()
-	for y in _tiles:
-		for x in _tiles:
-			_textures[Vector2i(x, y)] = FLOOR_TILES.pick_random()
+	_fill_floor()
 	_add_ring()
 	queue_redraw()
+
+
+## Makes the working area `tiles` x `tiles`, around the same centre. The whole map stays
+## where it is on the map, so everything on it, goblins included, moves along with the
+## arena's origin: this returns by how much, relative to the origin.
+func resize(tiles: int) -> Vector2:
+	var old_corner := map_rect().position
+	var old_first := _first_tile()
+	_tiles = tiles
+	var shift := map_rect().position - old_corner
+	var tile_shift := old_first - _first_tile()
+	var floor_tiles := {}
+	for tile: Vector2i in _textures:
+		if FLOOR_TILES.has(_textures[tile]):
+			floor_tiles[tile + tile_shift] = _textures[tile]
+	_textures = floor_tiles
+	_fill_floor()
+	_add_ring()
+	for goblin: Goblin in get_children():
+		goblin.position += shift
+		goblin.tile += tile_shift
+	queue_redraw()
+	return shift
+
+
+## Map tile where the working area begins.
+func _first_tile() -> Vector2i:
+	return (_map_tiles - Vector2i.ONE * _tiles) / 2
+
+
+## Gives every floor tile without an image a random one.
+func _fill_floor() -> void:
+	for y in _tiles:
+		for x in _tiles:
+			var tile := Vector2i(x, y)
+			if not _textures.has(tile):
+				_textures[tile] = FLOOR_TILES.pick_random()
 
 
 ## Surrounds the floor with rocks descending into the abyss.
@@ -72,8 +107,7 @@ func side_length() -> float:
 ## The whole map, relative to the arena's centre. The arena sits on whole map tiles, so
 ## when the spare tiles cannot be split evenly the extra one is on the right or bottom.
 func map_rect() -> Rect2:
-	var tiles_before := (_map_tiles - Vector2i.ONE * _tiles) / 2
-	var corner := -Vector2.ONE * side_length() / 2.0 - Vector2(tiles_before) * _tile_size
+	var corner := -Vector2.ONE * side_length() / 2.0 - Vector2(_first_tile()) * _tile_size
 	return Rect2(corner, Vector2(_map_tiles) * _tile_size)
 
 
