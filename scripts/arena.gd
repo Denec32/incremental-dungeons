@@ -1,6 +1,6 @@
 class_name Arena
 extends Node2D
-## The working area in the middle of the map. Its origin is its centre, and goblins are its
+## The working area in the middle of the map. Its origin is its centre, and enemies are its
 ## children. It draws the cave tiles and the debug outlines of the whole map.
 
 const FLOOR_TILES: Array[Texture2D] = [
@@ -41,7 +41,7 @@ func setup(config: GameConfig) -> void:
 
 
 ## Makes the working area `tiles` x `tiles`, around the same centre. The whole map stays
-## where it is on the map, so everything on it, goblins included, moves along with the
+## where it is on the map, so everything on it, enemies included, moves along with the
 ## arena's origin: this returns by how much, relative to the origin.
 func resize(tiles: int) -> Vector2:
 	var old_corner := map_rect().position
@@ -56,9 +56,9 @@ func resize(tiles: int) -> Vector2:
 	_textures = floor_tiles
 	_fill_floor()
 	_add_ring()
-	for goblin: Goblin in get_children():
-		goblin.position += shift
-		goblin.tile += tile_shift
+	for enemy: Enemy in get_children():
+		enemy.position += shift
+		enemy.tile += tile_shift
 	queue_redraw()
 	return shift
 
@@ -111,13 +111,13 @@ func map_rect() -> Rect2:
 	return Rect2(corner, Vector2(_map_tiles) * _tile_size)
 
 
-## Tiles with no goblin on them.
+## Tiles with no enemy on them.
 func free_tiles() -> Array[Vector2i]:
 	var taken := {}
-	for goblin: Goblin in get_children():
-		# A dead goblin stays in the tree until the end of the frame.
-		if not goblin.is_queued_for_deletion():
-			taken[goblin.tile] = true
+	for enemy: Enemy in get_children():
+		# A dead enemy stays in the tree until the end of the frame.
+		if not enemy.is_queued_for_deletion():
+			taken[enemy.tile] = true
 	var free: Array[Vector2i] = []
 	for y in _tiles:
 		for x in _tiles:

@@ -30,9 +30,11 @@ func open() -> void:
 	button().pressed.emit()
 
 
+## Kills goblins and waits until their coins have reached the counter.
 func kill_goblins(count: int) -> void:
 	for i in count:
-		main.spawn_goblin().take_damage(3)
+		main.spawn_enemy().take_damage(3)
+	await wait_seconds(0.4)
 
 
 func upgrade(paragraph: int) -> void:
@@ -96,13 +98,13 @@ func test_every_paragraph_starts_locked_with_a_button_saying_how_many_to_kill() 
 
 
 func test_killing_goblins_counts_and_unlocks_paragraphs_in_order() -> void:
-	kill_goblins(2)
+	await kill_goblins(2)
 	assert_eq(main.bestiary.kills(Bestiary.GOBLIN), 2)
 	assert_false(part(0, "Unlock").visible, "first unlocked")
 	assert_true(part(0, "Upgrade").visible)
 	assert_true(part(1, "Unlock").visible, "second still locked")
 	assert_string_contains(part(1, "Unlock").text, "2 more", "4 needed, 2 killed")
-	kill_goblins(4)
+	await kill_goblins(4)
 	assert_false(part(1, "Unlock").visible)
 	assert_false(part(2, "Unlock").visible)
 
@@ -111,7 +113,7 @@ func test_first_paragraph_is_the_double_gold_chance() -> void:
 	var config := make_config()
 	config.bestiary_double_gold_chances = PackedFloat32Array([0.1, 0.2, 0.3])
 	main = add_main(config)
-	kill_goblins(2)
+	await kill_goblins(2)
 	assert_string_contains(part(0, "Text").text, "x2 gold")
 	assert_string_contains(part(0, "Text").text, " 0%")
 	assert_string_contains(part(0, "Upgrade").text, "10%")
@@ -122,7 +124,7 @@ func test_first_paragraph_is_the_double_gold_chance() -> void:
 
 
 func test_upgrading_takes_gold_and_raises_the_tier() -> void:
-	kill_goblins(2)
+	await kill_goblins(2)
 	main.gold = 15
 	upgrade(0)
 	assert_eq(main.bestiary.tier(Bestiary.GOBLIN, 0), 1)
@@ -131,7 +133,7 @@ func test_upgrading_takes_gold_and_raises_the_tier() -> void:
 
 
 func test_cannot_upgrade_without_gold_or_while_locked() -> void:
-	kill_goblins(2)
+	await kill_goblins(2)
 	main.gold = 9
 	upgrade(0)
 	assert_eq(main.bestiary.tier(Bestiary.GOBLIN, 0), 0)
@@ -143,7 +145,7 @@ func test_cannot_upgrade_without_gold_or_while_locked() -> void:
 
 
 func test_upgrades_cost_10_then_50_then_500_and_stop_at_three() -> void:
-	kill_goblins(2)
+	await kill_goblins(2)
 	main.gold = 1000
 	for i in 4:
 		upgrade(0)
@@ -154,7 +156,7 @@ func test_upgrades_cost_10_then_50_then_500_and_stop_at_three() -> void:
 
 
 func test_upgrade_button_is_disabled_when_it_cannot_be_afforded() -> void:
-	kill_goblins(2)
+	await kill_goblins(2)
 	main.gold = 9
 	main._update_gold_label()
 	assert_true(part(0, "Upgrade").disabled)
@@ -164,7 +166,7 @@ func test_upgrade_button_is_disabled_when_it_cannot_be_afforded() -> void:
 
 
 func test_the_other_paragraphs_upgrade_too() -> void:
-	kill_goblins(6)
+	await kill_goblins(6)
 	main.gold = 100
 	upgrade(1)
 	upgrade(2)
@@ -175,18 +177,18 @@ func test_the_other_paragraphs_upgrade_too() -> void:
 
 
 func test_gold_is_doubled_only_by_a_tier_whose_chance_hits() -> void:
-	kill_goblins(2)
+	await kill_goblins(2)
 	main.gold = 0
-	kill_goblins(1)
+	await kill_goblins(1)
 	assert_eq(main.gold, 5, "no tier")
 	main.gold = 10
 	upgrade(0)
 	assert_eq(main.gold, 0)
-	kill_goblins(1)
+	await kill_goblins(1)
 	assert_eq(main.gold, 5, "tier 1 is 0%")
 	main.gold = 50
 	upgrade(0)
-	kill_goblins(1)
+	await kill_goblins(1)
 	assert_eq(main.gold, 10, "tier 2 is 100%")
 
 
@@ -212,7 +214,7 @@ func test_no_damage_while_open() -> void:
 
 
 func test_buttons_are_fully_opaque_in_every_state() -> void:
-	kill_goblins(2)
+	await kill_goblins(2)
 	for node: Button in [button(), part(0, "Unlock"), part(0, "Upgrade"), screen().find_child("goblin", true, false)]:
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			var style := node.get_theme_stylebox(state) as StyleBoxFlat

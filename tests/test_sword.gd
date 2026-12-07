@@ -128,7 +128,7 @@ func move_over_arena(main: Node, at: Vector2) -> void:
 
 func test_the_tip_of_the_sword_hits() -> void:
 	var made := add_main_with_goblin()
-	var goblin: Goblin = made[1]
+	var goblin: Enemy = made[1]
 	# The goblin reaches down to 10, and the tip is 20 above the cursor.
 	move_over_arena(made[0], Vector2(0, 60))
 	move_over_arena(made[0], Vector2(0, 28))
@@ -139,7 +139,7 @@ func test_the_tip_of_the_sword_hits() -> void:
 
 func test_the_side_of_the_sword_hits_in_a_fast_swipe() -> void:
 	var made := add_main_with_goblin()
-	var goblin: Goblin = made[1]
+	var goblin: Enemy = made[1]
 	move_over_arena(made[0], Vector2(-80, -28))
 	move_over_arena(made[0], Vector2(80, -28))
 	assert_eq(goblin.hp, 2)
@@ -147,7 +147,7 @@ func test_the_side_of_the_sword_hits_in_a_fast_swipe() -> void:
 
 func test_a_sword_passing_clear_of_a_goblin_does_not_hit() -> void:
 	var made := add_main_with_goblin()
-	var goblin: Goblin = made[1]
+	var goblin: Enemy = made[1]
 	move_over_arena(made[0], Vector2(-80, 32))
 	move_over_arena(made[0], Vector2(80, 32))
 	assert_eq(goblin.hp, 3)

@@ -1,5 +1,5 @@
 extends Node
-## Spawns goblins, forwards cursor movement to them and tracks gold.
+## Spawns enemies, forwards cursor movement to them and tracks gold.
 
 const GOBLIN_SCENE := preload("res://scenes/goblin.tscn")
 
@@ -17,6 +17,7 @@ var _open_tab: Control
 @onready var _arena: Arena = $Arena
 @onready var _sword: Sword = $SwordLayer/Sword
 @onready var _camera: MapCamera = $Camera
+@onready var _coin_layer: CanvasLayer = $CoinLayer
 @onready var _spawn_timer: Timer = $SpawnTimer
 @onready var _coin_icon: CoinIcon = $HUD/Gold/CoinIcon
 @onready var _gold_label: Label = $HUD/Gold/Amount
@@ -50,7 +51,7 @@ func _ready() -> void:
 	_camera.view_changed.connect(_on_view_changed)
 	_camera.setup(config, _arena.map_rect())
 
-	_spawn_timer.timeout.connect(spawn_goblin)
+	_spawn_timer.timeout.connect(spawn_enemy)
 	_spawn_timer.start(config.spawn_interval)
 
 
@@ -93,8 +94,8 @@ func move_cursor(screen_position: Vector2) -> void:
 	_last_cursor = screen_position
 	_has_last_cursor = true
 	_hold_sword()
-	for goblin: Goblin in _arena.get_children():
-		goblin.sweep_cursor(_to_arena(from), _to_arena(screen_position), cursor_damage())
+	for enemy: Enemy in _arena.get_children():
+		enemy.sweep_cursor(_to_arena(from), _to_arena(screen_position), cursor_damage())
 
 
 ## Drags the view. The sword is put away and deals no damage while doing so.
@@ -112,7 +113,7 @@ func drag_map(screen_position: Vector2, by: Vector2) -> void:
 func _on_view_changed() -> void:
 	if _has_last_cursor and not _dragging:
 		_hold_sword()
-	_forget_goblins_under_cursor()
+	_forget_enemies_under_cursor()
 
 
 ## Puts the sword on the map under the cursor.
@@ -120,40 +121,53 @@ func _hold_sword() -> void:
 	_sword.hold_at(_sword.get_canvas_transform().affine_inverse() * _last_cursor)
 
 
-## Treats goblins now under the cursor as already hit, so the cursor has to leave and
+## Treats enemies now under the cursor as already hit, so the cursor has to leave and
 ## come back to damage them. Only moving the cursor deals damage.
-func _forget_goblins_under_cursor() -> void:
+func _forget_enemies_under_cursor() -> void:
 	if not _has_last_cursor:
 		return
-	for goblin: Goblin in _arena.get_children():
-		goblin.init_cursor(_to_arena(_last_cursor))
+	for enemy: Enemy in _arena.get_children():
+		enemy.init_cursor(_to_arena(_last_cursor))
 
 
 func _to_arena(screen_position: Vector2) -> Vector2:
 	return _arena.get_global_transform_with_canvas().affine_inverse() * screen_position
 
 
-## Adds a goblin near the centre of a random free tile. Returns null if there is none.
-func spawn_goblin() -> Goblin:
+## Adds an enemy near the centre of a random free tile. Returns null if there is none.
+func spawn_enemy() -> Enemy:
 	var free_tiles := _arena.free_tiles()
 	if free_tiles.is_empty():
 		return null
 	var tile: Vector2i = free_tiles.pick_random()
-	var goblin: Goblin = GOBLIN_SCENE.instantiate()
-	goblin.setup(config)
-	goblin.tile = tile
+	var enemy: Enemy = GOBLIN_SCENE.instantiate()
+	enemy.setup(config)
+	enemy.tile = tile
 	# The square root spreads spawns evenly over the circle instead of bunching them in the middle.
-	var offset := Vector2.from_angle(randf() * TAU) * sqrt(randf()) * config.goblin_spawn_radius
-	goblin.position = _arena.tile_center(tile) + offset
-	goblin.died.connect(_on_enemy_died.bind(Bestiary.GOBLIN))
-	_arena.add_child(goblin)
-	goblin.init_cursor(_arena.get_local_mouse_position())
-	return goblin
+	var offset := Vector2.from_angle(randf() * TAU) * sqrt(randf()) * config.enemy_spawn_radius
+	enemy.position = _arena.tile_center(tile) + offset
+	enemy.died.connect(_on_enemy_died.bind(enemy, Bestiary.GOBLIN))
+	_arena.add_child(enemy)
+	enemy.init_cursor(_arena.get_local_mouse_position())
+	return enemy
 
 
-func _on_enemy_died(reward: int, id: StringName) -> void:
+func _on_enemy_died(reward: int, enemy: Node2D, id: StringName) -> void:
 	bestiary.record_kill(id)
-	gold += reward * (2 if _rolls_double_gold(id) else 1)
+	_update_gold_label()
+	# One coin for each gold dropped. Each adds its gold when it reaches the counter.
+	var coins := reward * (2 if _rolls_double_gold(id) else 1)
+	for i in coins:
+		var coin := GoldCoin.new()
+		var scatter := Vector2.from_angle(randf() * TAU) * sqrt(randf()) * config.coin_scatter
+		coin.setup(config, _arena, _beside_bottom_of(enemy) + scatter,
+				func() -> Vector2: return _coin_icon.get_global_rect().get_center())
+		coin.arrived.connect(_add_gold.bind(1))
+		_coin_layer.add_child(coin)
+
+
+func _add_gold(amount: int) -> void:
+	gold += amount
 	_update_gold_label()
 
 
@@ -230,3 +244,9 @@ func buy_upgrade(id: StringName, paragraph: int) -> void:
 func _rolls_double_gold(id: StringName) -> bool:
 	var tier := bestiary.tier(id, Bestiary.DOUBLE_GOLD)
 	return tier > 0 and randf() < config.bestiary_double_gold_chances[tier - 1]
+
+
+## Just left of an enemy's lower left corner, in arena coordinates, so a coin sits beside it.
+func _beside_bottom_of(enemy: Enemy) -> Vector2:
+	var rect := enemy.get_rect()
+	return Vector2(rect.position.x - config.coin_drop_radius, rect.end.y)

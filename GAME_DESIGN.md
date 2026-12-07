@@ -15,9 +15,9 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 ### Map
 
 - The map is 36 tiles wide and 20 tall (`map_tiles`). Tiles are 64x64 pixels (`tile_size`).
-- The working area is a square of 5x5 cave floor tiles in the middle of the map (`arena_tiles`). Goblins only appear there. It is meant to be expandable later; expanding it is not implemented.
+- The working area is a square of 5x5 cave floor tiles in the middle of the map (`arena_tiles`). Enemies only appear there. It is meant to be expandable later; expanding it is not implemented.
 - The working area lies on whole map tiles. The spare tiles do not split evenly, so it is half a tile left of and above the map's exact centre.
-- A ring of edge and corner tiles, one tile wide, surrounds the working area: rocks descending into the abyss. Goblins never stand on it.
+- A ring of edge and corner tiles, one tile wide, surrounds the working area: rocks descending into the abyss. Enemies never stand on it.
 - Outside the ring the map is black.
 - For debugging, every tile of the map is outlined (`debug_tile_borders`, `debug_tile_border_color`). Release exports never draw the outlines.
 
@@ -37,6 +37,16 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 - Zooming all the way out glides the view to the centre of the map, where it stays. On a screen narrower than the map, the sides are cut off until you zoom back in.
 - The view never goes past the map's edges. Along a direction where the view is larger than the map, the map is centred.
 
+### Enemies
+
+There will be several kinds of enemy. These rules are shared by all of them.
+
+- One spawns every n seconds (`spawn_interval`) on a random free tile, at a random point within 3 pixels of its centre (`enemy_spawn_radius`).
+- A tile is free when no enemy is on it. A killed enemy keeps its tile until its death animation ends.
+- When every tile is taken, no enemy spawns.
+- Enemies stand still, and only appear in the working area.
+- Each has hit points, a gold reward, a hitbox and a death animation.
+
 ### Goblins
 
 - A goblin is a pixel art cave dweller facing the viewer: dull grey-green skin, hunched, glowing eyes, scraps of hide and a small rusty dagger.
@@ -44,10 +54,7 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 - It has a breathing-bob idle animation: 4 frames, looping (`goblin_idle_fps`).
 - When hit, including by the killing blow, it shakes side to side (`goblin_hit_shake`) and turns red (`goblin_hit_color`) for 0.2 seconds (`goblin_hit_duration`). Another hit starts this again. The hitbox does not shake.
 - It dies by collapsing with a blood burst and fading away: 5 frames, played once, already falling in the first one (`goblin_death_fps`).
-- One spawns every n seconds (`spawn_interval`) on a random free tile, at a random point within 3 pixels of its centre (`goblin_spawn_radius`).
-- A tile is free when no goblin is on it. A killed goblin keeps its tile until its death animation ends.
-- When every tile is taken, no goblin spawns.
-- Goblins stand still.
+- Goblins are enemies and follow the rules under Enemies. Only goblins exist so far.
 - Each has hit points (`goblin_max_hp`), which are not shown on screen.
 
 ### Sword cursor
@@ -60,17 +67,19 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 
 ### Attacking
 
-- Moving the sword into or across a goblin deals m damage (`cursor_damage`). No click is needed.
+- Moving the sword into or across an enemy deals m damage (`cursor_damage`). No click is needed.
 - The whole sword hits: an 18x56 rectangle around it (`sword_hitbox`).
 - It deals damage once per pass: the sword must leave and come back to hit again.
-- One swipe hits every goblin in its path.
-- Only moving the mouse deals damage. Dragging the view deals none, and a goblin brought under the sword by zooming or dragging is not hit until the sword leaves and comes back.
-- The area of a goblin that can be hit is a 52x56 pixel rectangle matching the visible sprite (`goblin_hitbox`).
-- At zero hit points a goblin dies: it cannot be hit again, and is removed when its death animation ends.
+- One swipe hits every enemy in its path.
+- Only moving the mouse deals damage. Dragging the view deals none, and an enemy brought under the sword by zooming or dragging is not hit until the sword leaves and comes back.
+- The area of an enemy that can be hit is a 52x56 pixel rectangle matching the visible sprite (`goblin_hitbox`).
+- At zero hit points an enemy dies: it cannot be hit again, and is removed when its death animation ends.
 
 ### Gold
 
-- Killing a goblin gives gold (`goblin_gold_reward`) at once, without waiting for the animation.
+- Killing an enemy gives gold (a goblin gives `goblin_gold_reward`), but only once its coin has reached the counter.
+- Each gold dropped is its own small yellow coin (`coin_drop_radius`), so a kill with a reward of 5 drops 5, and double gold drops twice as many. They appear at the bottom left of the dying enemy, just beside it, spread over a small area (`coin_scatter`), fading in (`coin_fade_duration`) while rising straight up (`coin_rise_height`, `coin_rise_duration`). Each then flies straight to the counter (`coin_fly_duration`), and the total goes up by 1 as each arrives.
+- Coins keep moving while a tab is open. A kill still counts for the bestiary at once.
 - The total is shown in the top-left corner next to a yellow circle as a coin (`coin_radius`, `coin_color`, `gold_font_size`).
 - Gold is not saved between sessions.
 
@@ -79,11 +88,11 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 - A button labelled Skills sits in the bottom-left corner. Pressing it opens the skills tab, and pressing it again closes it.
 - The tab shows a grid of squares, in no particular order: spawn rate, weapon damage and map size. Each shows its name, its tier out of 3, and the gold price of the next tier, or MAX.
 - Each skill has 3 tiers, costing 10, 50 and 500 gold (`skill_costs`). Buying takes the gold at once. A square is greyed out when it cannot be afforded or is maxed.
-- While the tab is open the game is darkened by 50% (`skills_dim`) but not paused: goblins keep spawning. The gold stays bright.
+- While the tab is open the game is darkened by 50% (`skills_dim`) but not paused: enemies keep spawning. The gold stays bright.
 - The sword is hidden and the normal mouse pointer comes back. No hits are dealt, and the wheel does not zoom nor does dragging move the view. On closing, the sword is hidden until the mouse moves.
 - Spawn rate: each tier multiplies the time between spawns by 0.75 (`skill_spawn_interval_factor`).
 - Weapon damage: each tier adds 1 damage to each hit (`skill_damage_per_tier`).
-- Map size: each tier adds 1 tile to the working area's width and height (`skill_arena_tiles_per_tier`), so 5x5 becomes 6x6, 7x7 and 8x8. It grows around the same centre, the ring of rocks moves out with it, and the whole map and the goblins on it stay where they are. The map itself stays 36x20.
+- Map size: each tier adds 1 tile to the working area's width and height (`skill_arena_tiles_per_tier`), so 5x5 becomes 6x6, 7x7 and 8x8. It grows around the same centre, the ring of rocks moves out with it, and the whole map and the enemies on it stay where they are. The map itself stays 36x20.
 - The Skills button and the squares are solid (not see-through) with a light border, brighter under the mouse and dark grey when disabled, so they read as buttons.
 - Skills are not saved between sessions.
 

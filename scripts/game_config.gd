@@ -3,7 +3,7 @@ extends Resource
 ## All tunable values. Edit config/game_config.tres in the inspector.
 
 @export_group("Spawning")
-## Seconds between goblin spawns (n).
+## Seconds between enemy spawns (n).
 @export_range(0.05, 60.0, 0.05, "or_greater") var spawn_interval: float = 2.0
 
 @export_group("Goblin")
@@ -21,11 +21,11 @@ extends Resource
 @export var goblin_hit_color: Color = Color(1.8, 0.35, 0.35)
 ## How far a hit goblin shakes to each side, in pixels.
 @export_range(0.0, 32.0, 0.5, "or_greater") var goblin_hit_shake: float = 4.0
-## How far from its tile's centre a goblin can spawn, in pixels.
-@export_range(0.0, 64.0, 0.5, "or_greater") var goblin_spawn_radius: float = 3.0
+## How far from its tile's centre an enemy can spawn, in pixels.
+@export_range(0.0, 64.0, 0.5, "or_greater") var enemy_spawn_radius: float = 3.0
 
 @export_group("Cursor")
-## Damage dealt each time the sword enters or crosses a goblin (m).
+## Damage dealt each time the sword enters or crosses an enemy (m).
 @export_range(0, 1000, 1, "or_greater") var cursor_damage: int = 1
 ## Size of the sword's area that hits, centred on the cursor. Matches the visible sword.
 @export var sword_hitbox: Vector2 = Vector2(18, 56)
@@ -47,7 +47,7 @@ extends Resource
 @export_range(1.0, 60.0, 0.5, "or_greater") var zoom_smoothing: float = 12.0
 
 @export_group("Arena")
-## The working area in the middle of the map is arena_tiles x arena_tiles tiles, one goblin per tile.
+## The working area in the middle of the map is arena_tiles x arena_tiles tiles, one enemy per tile.
 @export_range(1, 64, 1, "or_greater") var arena_tiles: int = 5
 ## Side length of one tile, in pixels.
 @export_range(4.0, 512.0, 1.0, "or_greater") var tile_size: float = 64.0
@@ -62,6 +62,19 @@ extends Resource
 @export_range(2.0, 128.0, 1.0, "or_greater") var coin_radius: float = 14.0
 @export var coin_color: Color = Color(1.0, 0.84, 0.0)
 @export_range(8, 128, 1, "or_greater") var gold_font_size: int = 28
+
+@export_group("Gold coin")
+## Radius of a dropped coin in pixels, much smaller than the counter's coin.
+@export_range(1.0, 64.0, 0.5, "or_greater") var coin_drop_radius: float = 5.0
+## Dropped coins spread over a circle of this radius around where they appear, in pixels.
+@export_range(0.0, 64.0, 0.5, "or_greater") var coin_scatter: float = 14.0
+## Seconds the coin takes to become fully visible.
+@export_range(0.01, 5.0, 0.01, "or_greater") var coin_fade_duration: float = 0.1
+## How far the coin rises while appearing, in pixels, and how long that takes in seconds.
+@export_range(0.0, 256.0, 1.0, "or_greater") var coin_rise_height: float = 30.0
+@export_range(0.01, 5.0, 0.01, "or_greater") var coin_rise_duration: float = 0.25
+## Seconds the coin takes to fly from where it rose to the gold counter.
+@export_range(0.01, 5.0, 0.01, "or_greater") var coin_fly_duration: float = 0.25
 
 @export_group("Skills")
 ## Gold price of each tier of a skill, in order. Its length is the number of tiers.

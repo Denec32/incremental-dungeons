@@ -71,7 +71,7 @@ func test_game_is_darkened_by_the_configured_amount_but_not_paused() -> void:
 
 func test_goblins_can_still_spawn_while_the_tab_is_open() -> void:
 	open()
-	main.spawn_goblin()
+	main.spawn_enemy()
 	assert_eq(arena().get_child_count(), 1)
 
 

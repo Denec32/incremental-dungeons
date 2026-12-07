@@ -1,7 +1,7 @@
 extends "res://tests/game_test.gd"
 ## Goblin hit detection, damage and death.
 
-var goblin: Goblin
+var goblin: Enemy
 
 
 func before_each() -> void:

@@ -15,7 +15,7 @@ func make_config() -> GameConfig:
 	config.goblin_death_fps = 50.0
 	config.goblin_hit_duration = 0.2
 	config.goblin_hit_shake = 3.0
-	config.goblin_spawn_radius = 0.0
+	config.enemy_spawn_radius = 0.0
 	config.cursor_damage = 1
 	# A point, so tests can aim exactly. Tests of the sword's size set their own.
 	config.sword_hitbox = Vector2.ZERO
@@ -30,6 +30,12 @@ func make_config() -> GameConfig:
 	config.debug_tile_borders = false
 	config.coin_radius = 10.0
 	config.gold_font_size = 24
+	config.coin_scatter = 0.0
+	config.coin_drop_radius = 3.0
+	config.coin_fade_duration = 0.05
+	config.coin_rise_height = 20.0
+	config.coin_rise_duration = 0.1
+	config.coin_fly_duration = 0.1
 	config.skill_costs = PackedInt32Array([10, 50, 500])
 	config.skill_spawn_interval_factor = 0.5
 	config.skill_damage_per_tier = 1
@@ -51,8 +57,8 @@ func add_main(config: GameConfig = make_config()) -> Node:
 
 
 ## Spawns a goblin at a known place (relative to the arena centre), cursor away from it.
-func spawn_at(main: Node, at: Vector2) -> Goblin:
-	var goblin: Goblin = main.spawn_goblin()
+func spawn_at(main: Node, at: Vector2) -> Enemy:
+	var goblin: Enemy = main.spawn_enemy()
 	goblin.position = at
 	goblin.init_cursor(Vector2(10000, 10000))
 	return goblin

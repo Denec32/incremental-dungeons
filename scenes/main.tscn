@@ -26,6 +26,9 @@ follow_viewport_enabled = true
 [node name="Sword" type="Sprite2D" parent="SwordLayer"]
 script = ExtResource("6_sword")
 
+[node name="CoinLayer" type="CanvasLayer" parent="."]
+layer = 2
+
 [node name="SpawnTimer" type="Timer" parent="." unique_id=654132399]
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1506540790]
