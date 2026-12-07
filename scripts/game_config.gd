@@ -7,7 +7,7 @@ extends Resource
 @export_range(0.05, 60.0, 0.05, "or_greater") var spawn_interval: float = 2.0
 
 @export_group("Goblin")
-@export_range(1, 1000, 1, "or_greater") var goblin_max_hp: int = 3
+@export_range(0.1, 1000.0, 0.1, "or_greater") var goblin_max_hp: float = 12.0
 ## Gold awarded when a goblin dies.
 @export_range(0, 1000, 1, "or_greater") var goblin_gold_reward: int = 1
 ## Size of the area the cursor can hit, centred on the goblin. Matches the visible sprite.
@@ -26,7 +26,7 @@ extends Resource
 
 @export_group("Cursor")
 ## Damage dealt each time the sword enters or crosses an enemy (m).
-@export_range(0, 1000, 1, "or_greater") var cursor_damage: int = 1
+@export_range(0.0, 1000.0, 0.1, "or_greater") var cursor_damage: float = 2.0
 ## Size of the sword's area that hits, centred on the cursor. Matches the visible sword.
 @export var sword_hitbox: Vector2 = Vector2(18, 56)
 
@@ -77,16 +77,28 @@ extends Resource
 @export_range(0.01, 5.0, 0.01, "or_greater") var coin_fly_duration: float = 0.25
 
 @export_group("Skills")
-## Gold price of each tier of a skill, in order. Its length is the number of tiers.
-@export var skill_costs: PackedInt32Array = PackedInt32Array([10, 50, 500])
+## How many tiers each skill has.
+@export_range(1, 100, 1, "or_greater") var skill_tiers: int = 10
+## Gold price of the first tier of a skill.
+@export_range(1, 100000, 1, "or_greater") var skill_first_cost: int = 10
+## Each tier costs this many times the one before. 1.2 is 20% more.
+@export_range(1.0, 10.0, 0.01, "or_greater") var skill_cost_growth: float = 1.2
 ## Each spawn rate tier multiplies the time between spawns by this.
 @export_range(0.05, 1.0, 0.01) var skill_spawn_interval_factor: float = 0.75
-## Damage added to each hit by each weapon damage tier.
-@export_range(0, 1000, 1, "or_greater") var skill_damage_per_tier: int = 1
+## Each weapon damage tier adds this fraction of the base damage to each hit. 0.1 is 10%.
+@export_range(0.0, 10.0, 0.01, "or_greater") var skill_damage_fraction: float = 0.1
 ## Tiles added to the working area's width and height by each map size tier.
 @export_range(0, 16, 1, "or_greater") var skill_arena_tiles_per_tier: int = 1
 ## How dark the game gets on the skills tab: 0 is not at all, 1 is black.
 @export_range(0.0, 1.0, 0.01) var skills_dim: float = 0.5
+
+## Gold price of each tier of a skill, in order, rounded to whole gold.
+func skill_costs() -> PackedInt32Array:
+	var costs := PackedInt32Array()
+	for i in skill_tiers:
+		costs.append(roundi(skill_first_cost * pow(skill_cost_growth, i)))
+	return costs
+
 
 @export_group("Bestiary")
 ## Goblins that must have been killed to unlock each paragraph, in order.

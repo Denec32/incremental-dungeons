@@ -55,7 +55,7 @@ There will be several kinds of enemy. These rules are shared by all of them.
 - When hit, including by the killing blow, it shakes side to side (`goblin_hit_shake`) and turns red (`goblin_hit_color`) for 0.2 seconds (`goblin_hit_duration`). Another hit starts this again. The hitbox does not shake.
 - It dies by collapsing with a blood burst and fading away: 5 frames, played once, already falling in the first one (`goblin_death_fps`).
 - Goblins are enemies and follow the rules under Enemies. Only goblins exist so far.
-- Each has hit points (`goblin_max_hp`), which are not shown on screen.
+- Each has 12 hit points (`goblin_max_hp`), which are not shown on screen. Hit points and damage can be fractions.
 
 ### Sword cursor
 
@@ -67,7 +67,7 @@ There will be several kinds of enemy. These rules are shared by all of them.
 
 ### Attacking
 
-- Moving the sword into or across an enemy deals m damage (`cursor_damage`). No click is needed.
+- Moving the sword into or across an enemy deals m damage, 2 to start (`cursor_damage`). No click is needed.
 - The whole sword hits: an 18x56 rectangle around it (`sword_hitbox`).
 - It deals damage once per pass: the sword must leave and come back to hit again.
 - One swipe hits every enemy in its path.
@@ -86,13 +86,13 @@ There will be several kinds of enemy. These rules are shared by all of them.
 ### Skills
 
 - A button labelled Skills sits in the bottom-left corner. Pressing it opens the skills tab, and pressing it again closes it.
-- The tab shows a grid of squares, in no particular order: spawn rate, weapon damage and map size. Each shows its name, its tier out of 3, and the gold price of the next tier, or MAX.
-- Each skill has 3 tiers, costing 10, 50 and 500 gold (`skill_costs`). Buying takes the gold at once. A square is greyed out when it cannot be afforded or is maxed.
+- The tab shows a grid of squares, in no particular order: spawn rate, weapon damage and map size. Each shows its name, its tier out of 10, and the gold price of the next tier, or MAX.
+- Each skill has 10 tiers (`skill_tiers`). The first costs 10 gold (`skill_first_cost`) and each costs 20% more than the one before (`skill_cost_growth`), rounded to whole gold: 10, 12, 14, 17, 21, 25, 30, 36, 43, 52. Buying takes the gold at once. A square is greyed out when it cannot be afforded or is maxed.
 - While the tab is open the game is darkened by 50% (`skills_dim`) but not paused: enemies keep spawning. The gold stays bright.
 - The sword is hidden and the normal mouse pointer comes back. No hits are dealt, and the wheel does not zoom nor does dragging move the view. On closing, the sword is hidden until the mouse moves.
 - Spawn rate: each tier multiplies the time between spawns by 0.75 (`skill_spawn_interval_factor`).
-- Weapon damage: each tier adds 1 damage to each hit (`skill_damage_per_tier`).
-- Map size: each tier adds 1 tile to the working area's width and height (`skill_arena_tiles_per_tier`), so 5x5 becomes 6x6, 7x7 and 8x8. It grows around the same centre, the ring of rocks moves out with it, and the whole map and the enemies on it stay where they are. The map itself stays 36x20.
+- Weapon damage: each tier adds 10% of the base damage to each hit (`skill_damage_fraction`), so 2 becomes 2.2, 2.4 and so on up to 4 at tier 10.
+- Map size: each tier adds 1 tile to the working area's width and height (`skill_arena_tiles_per_tier`), so 5x5 becomes 6x6, 7x7 and so on up to 15x15. It grows around the same centre, the ring of rocks moves out with it, and the whole map and the enemies on it stay where they are. The map itself stays 36x20.
 - The Skills button and the squares are solid (not see-through) with a light border, brighter under the mouse and dark grey when disabled, so they read as buttons.
 - Skills are not saved between sessions.
 

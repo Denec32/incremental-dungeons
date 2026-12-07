@@ -34,7 +34,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	_coin_icon.setup(config)
 	_gold_label.add_theme_font_size_override("font_size", config.gold_font_size)
-	skills = Skills.new(config.skill_costs)
+	skills = Skills.new(config.skill_costs())
 	_skills_screen.setup(config)
 	_skills_screen.skill_pressed.connect(buy_skill)
 	ButtonStyle.apply(_skills_button)
@@ -178,8 +178,8 @@ func _update_gold_label() -> void:
 
 
 ## Damage of each hit: the base plus what weapon damage adds.
-func cursor_damage() -> int:
-	return config.cursor_damage + skills.tier(Skills.WEAPON_DAMAGE) * config.skill_damage_per_tier
+func cursor_damage() -> float:
+	return config.cursor_damage * (1.0 + skills.tier(Skills.WEAPON_DAMAGE) * config.skill_damage_fraction)
 
 
 ## Seconds between spawns: the base, shortened by each tier of spawn rate.

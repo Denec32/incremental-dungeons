@@ -99,16 +99,55 @@ func test_buying_takes_the_price_and_shows_the_new_gold() -> void:
 	assert_eq(main.get_node("HUD/Gold/Amount").text, "5")
 
 
-func test_tiers_cost_10_then_50_then_500_and_stop_at_three() -> void:
+func test_tiers_cost_10_then_50_then_250_and_stop_at_three() -> void:
 	main.gold = 1000
 	buy(&"weapon_damage")
 	buy(&"weapon_damage")
 	buy(&"weapon_damage")
-	assert_eq(main.gold, 1000 - 10 - 50 - 500)
+	assert_eq(main.gold, 1000 - 10 - 50 - 250)
 	assert_eq(main.skills.tier(&"weapon_damage"), 3)
 	buy(&"weapon_damage")
 	assert_eq(main.skills.tier(&"weapon_damage"), 3)
-	assert_eq(main.gold, 440, "a maxed skill costs nothing")
+	assert_eq(main.gold, 690, "a maxed skill costs nothing")
+
+
+func test_real_config_has_ten_tiers_each_costing_20_percent_more() -> void:
+	var costs := GameConfig.new().skill_costs()
+	assert_eq(costs.size(), 10)
+	assert_eq(costs[0], 10)
+	assert_eq(costs[1], 12)
+	assert_eq(costs[2], 14, "14.4 rounded")
+	assert_eq(costs[9], 52, "10 * 1.2^9 = 51.6")
+
+
+func test_real_config_goblin_has_12_hp_and_the_sword_does_2() -> void:
+	var real := GameConfig.new()
+	assert_eq(real.goblin_max_hp, 12.0)
+	assert_eq(real.cursor_damage, 2.0)
+
+
+func test_weapon_damage_adds_a_fraction_of_the_base_each_tier() -> void:
+	var config := make_config()
+	config.cursor_damage = 2.0
+	config.skill_damage_fraction = 0.1
+	main = add_main(config)
+	assert_almost_eq(main.cursor_damage(), 2.0, 0.0001)
+	main.gold = 1000
+	buy(&"weapon_damage")
+	assert_almost_eq(main.cursor_damage(), 2.2, 0.0001)
+	buy(&"weapon_damage")
+	assert_almost_eq(main.cursor_damage(), 2.4, 0.0001)
+
+
+func test_fractional_hits_still_kill_exactly_when_hp_runs_out() -> void:
+	var goblin := spawn_at(main, Vector2(0, 0))
+	goblin.hp = 12.0
+	watch_signals(goblin)
+	for i in 4:
+		goblin.take_damage(2.4)
+	assert_signal_not_emitted(goblin, "died")
+	goblin.take_damage(2.4)
+	assert_signal_emitted(goblin, "died", "5 x 2.4 is 12, whatever the float rounding")
 
 
 func test_squares_you_cannot_afford_or_that_are_maxed_are_disabled() -> void:

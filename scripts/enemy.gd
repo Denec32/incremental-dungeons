@@ -8,7 +8,10 @@ signal died(gold_reward: int)
 ## Seconds the sprite stays on one side while shaking.
 const SHAKE_STEP := 0.04
 
-var hp: int
+## Hit points below this count as zero, so float rounding cannot leave an enemy a sliver alive.
+const DEAD_BELOW := 0.0001
+
+var hp: float
 ## The arena tile this enemy occupies.
 var tile: Vector2i
 var _gold_reward: int
@@ -35,7 +38,7 @@ func init_cursor(point: Vector2) -> void:
 
 ## Applies damage once per pass of the sword, as the cursor moved from `from` to `to`.
 ## Testing the whole segment means fast swipes cannot skip over the enemy.
-func sweep_cursor(from: Vector2, to: Vector2, damage: int) -> void:
+func sweep_cursor(from: Vector2, to: Vector2, damage: float) -> void:
 	var rect := _reach()
 	var inside := rect.has_point(to)
 	if not _cursor_inside and (inside or _segment_crosses(rect, from, to)):
@@ -50,13 +53,13 @@ func _reach() -> Rect2:
 			_sword_hitbox.x / 2.0, _sword_hitbox.y / 2.0)
 
 
-func take_damage(amount: int) -> void:
-	if hp <= 0:
+func take_damage(amount: float) -> void:
+	if hp < DEAD_BELOW:
 		return
 	hp -= amount
 	if amount > 0:
 		_show_hit()
-	if hp <= 0:
+	if hp < DEAD_BELOW:
 		died.emit(_gold_reward)
 		# It stays, and keeps its tile, until the animation is over.
 		_sprite.animation_finished.connect(queue_free)

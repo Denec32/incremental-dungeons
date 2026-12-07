@@ -16,7 +16,7 @@ func make_config() -> GameConfig:
 	config.goblin_hit_duration = 0.2
 	config.goblin_hit_shake = 3.0
 	config.enemy_spawn_radius = 0.0
-	config.cursor_damage = 1
+	config.cursor_damage = 1.0
 	# A point, so tests can aim exactly. Tests of the sword's size set their own.
 	config.sword_hitbox = Vector2.ZERO
 	config.arena_tiles = 4
@@ -36,9 +36,11 @@ func make_config() -> GameConfig:
 	config.coin_rise_height = 20.0
 	config.coin_rise_duration = 0.1
 	config.coin_fly_duration = 0.1
-	config.skill_costs = PackedInt32Array([10, 50, 500])
+	config.skill_tiers = 3
+	config.skill_first_cost = 10
+	config.skill_cost_growth = 5.0
 	config.skill_spawn_interval_factor = 0.5
-	config.skill_damage_per_tier = 1
+	config.skill_damage_fraction = 1.0
 	config.skill_arena_tiles_per_tier = 1
 	config.skills_dim = 0.5
 	config.bestiary_unlock_kills = PackedInt32Array([2, 4, 6])
