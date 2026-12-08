@@ -55,7 +55,7 @@ extends Resource
 
 @export_group("Debug")
 ## Outlines each tile. Never drawn in release exports.
-@export var debug_tile_borders: bool = true
+@export var debug_tile_borders: bool = false
 @export var debug_tile_border_color: Color = Color(1.0, 1.0, 1.0, 0.25)
 
 @export_group("Gold UI")

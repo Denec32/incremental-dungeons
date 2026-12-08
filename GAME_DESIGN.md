@@ -19,7 +19,6 @@ Values are set in `config/game_config.tres`; property names are in parentheses.
 - The working area lies on whole map tiles. The spare tiles do not split evenly, so it is half a tile left of and above the map's exact centre.
 - A ring of edge and corner tiles, one tile wide, surrounds the working area: rocks descending into the abyss. Enemies never stand on it.
 - Outside the ring the map is black.
-- For debugging, every tile of the map is outlined (`debug_tile_borders`, `debug_tile_border_color`). Release exports never draw the outlines.
 
 ### Cave tiles
 
