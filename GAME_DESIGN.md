@@ -85,13 +85,14 @@ There will be several kinds of enemy. These rules are shared by all of them.
 ### Skills
 
 - A button labelled Skills sits in the bottom-left corner. Pressing it opens the skills tab, and pressing it again closes it.
-- The tab shows a grid of squares, in no particular order: spawn rate, weapon damage and map size. Each shows its name, its tier out of 10, and the gold price of the next tier, or MAX.
+- The tab shows a map with a grid of squares, in no particular order: spawn rate, weapon damage and map size. Each shows its name, its tier out of 10, and the gold price of the next tier, or MAX.
 - Each skill has 10 tiers (`skill_tiers`). The first costs 10 gold (`skill_first_cost`) and each costs 20% more than the one before (`skill_cost_growth`), rounded to whole gold: 10, 12, 14, 17, 21, 25, 30, 36, 43, 52. Buying takes the gold at once. A square is greyed out when it cannot be afforded or is maxed.
 - While the tab is open the game is darkened by 50% (`skills_dim`) but not paused: enemies keep spawning. The gold stays bright.
 - The sword is hidden and the normal mouse pointer comes back. No hits are dealt, and the wheel does not zoom nor does dragging move the view. On closing, the sword is hidden until the mouse moves.
 - Spawn rate: each tier multiplies the time between spawns by 0.75 (`skill_spawn_interval_factor`).
 - Weapon damage: each tier adds 10% of the base damage to each hit (`skill_damage_fraction`), so 2 becomes 2.2, 2.4 and so on up to 4 at tier 10.
 - Map size: each tier adds 1 tile to the working area's width and height (`skill_arena_tiles_per_tier`), so 5x5 becomes 6x6, 7x7 and so on up to 15x15. It grows around the same centre, the ring of rocks moves out with it, and the whole map and the enemies on it stay where they are. The map itself stays 36x20.
+- The skills tab is a map that can be navigated like the game's: the wheel zooms in steps of 1.25 times, from half size to double, towards the cursor, and holding the left mouse button and moving drags it. The squares sit in the middle with one square's width of empty space around them. The map starts centred and can be dragged, at any zoom, until one of its edges reaches the middle of the screen. A drag that ends on a square does not press it. These limits are fixed in code, not in the config.
 - The Skills button and the squares are solid (not see-through) with a light border, brighter under the mouse and dark grey when disabled, so they read as buttons.
 - Skills are not saved between sessions.
 

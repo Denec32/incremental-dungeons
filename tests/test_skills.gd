@@ -260,3 +260,123 @@ func test_buttons_are_fully_opaque_in_every_state() -> void:
 			assert_not_null(style, "%s %s" % [node.name, state])
 			if style != null and state != "focus":
 				assert_eq(style.bg_color.a, 1.0, "%s %s" % [node.name, state])
+
+
+# The tab is a map of skills that can be zoomed and dragged like the game's own.
+
+func world() -> Control:
+	return screen().get_node("World")
+
+
+func wheel(button_index: MouseButton, at: Vector2) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button_index
+	event.pressed = true
+	event.position = at
+	get_viewport().push_input(event, true)
+
+
+func drag(from: Vector2, by: Vector2) -> void:
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.button_mask = MOUSE_BUTTON_MASK_LEFT
+	press.position = from
+	get_viewport().push_input(press, true)
+	var motion := InputEventMouseMotion.new()
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	motion.position = from + by
+	motion.relative = by
+	get_viewport().push_input(motion, true)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = from + by
+	get_viewport().push_input(release, true)
+
+
+func test_map_starts_at_normal_size() -> void:
+	open()
+	assert_eq(world().scale, Vector2.ONE)
+
+
+func test_wheel_zooms_the_skills_map_in_and_out() -> void:
+	open()
+	var at := get_viewport().get_visible_rect().size / 2.0
+	wheel(MOUSE_BUTTON_WHEEL_UP, at)
+	assert_almost_eq(world().scale.x, 1.25, 0.0001)
+	wheel(MOUSE_BUTTON_WHEEL_DOWN, at)
+	wheel(MOUSE_BUTTON_WHEEL_DOWN, at)
+	assert_almost_eq(world().scale.x, 0.8, 0.0001)
+
+
+func test_skills_map_zoom_is_limited() -> void:
+	open()
+	var at := get_viewport().get_visible_rect().size / 2.0
+	for i in 20:
+		wheel(MOUSE_BUTTON_WHEEL_UP, at)
+	assert_almost_eq(world().scale.x, 2.0, 0.0001)
+	for i in 40:
+		wheel(MOUSE_BUTTON_WHEEL_DOWN, at)
+	assert_almost_eq(world().scale.x, 0.5, 0.0001)
+
+
+func test_zooming_keeps_the_point_under_the_cursor() -> void:
+	open()
+	# Sideways only: the test window is tall enough to centre the map up and down.
+	var centre := get_viewport().get_visible_rect().size / 2.0
+	wheel(MOUSE_BUTTON_WHEEL_UP, centre)
+	wheel(MOUSE_BUTTON_WHEEL_UP, centre)
+	var at := centre + Vector2(50, 0)
+	var before := world().get_global_transform().affine_inverse() * at
+	wheel(MOUSE_BUTTON_WHEEL_UP, at)
+	var after := world().get_global_transform().affine_inverse() * at
+	assert_almost_eq(after.x, before.x, 0.01)
+
+
+func test_dragging_moves_a_zoomed_in_skills_map() -> void:
+	open()
+	var at := get_viewport().get_visible_rect().size / 2.0
+	for i in 20:
+		wheel(MOUSE_BUTTON_WHEEL_UP, at)
+	var start := world().position
+	drag(at, Vector2(-40, -30))
+	assert_eq(world().position.x, start.x - 40.0)
+
+
+func test_the_skills_map_cannot_be_dragged_off_its_edge() -> void:
+	open()
+	var at := get_viewport().get_visible_rect().size / 2.0
+	for i in 20:
+		wheel(MOUSE_BUTTON_WHEEL_UP, at)
+	drag(at, Vector2(100000, 100000))
+	var corner := world().get_global_transform() * Vector2.ZERO
+	assert_almost_eq(corner.x, get_viewport().get_visible_rect().size.x / 2.0, 0.001)
+
+
+func test_a_drag_that_ends_on_a_square_does_not_buy() -> void:
+	open()
+	main.gold = 100
+	var at := get_viewport().get_visible_rect().size / 2.0
+	square(&"map_size").pressed.emit()
+	assert_eq(main.skills.tier(Skills.MAP_SIZE), 1, "a plain press buys")
+	drag(at, Vector2(-40, 0))
+	square(&"map_size").pressed.emit()
+	assert_eq(main.skills.tier(Skills.MAP_SIZE), 1, "a press ending a drag does not")
+
+
+func test_dragging_works_from_empty_space_too() -> void:
+	open()
+	var centre := get_viewport().get_visible_rect().size / 2.0
+	for i in 20:
+		wheel(MOUSE_BUTTON_WHEEL_UP, centre)
+	var start := world().position
+	drag(Vector2(5, 5), Vector2(-40, 0))
+	assert_eq(world().position.x, start.x - 40.0)
+
+
+func test_the_skills_map_can_be_dragged_at_normal_size() -> void:
+	open()
+	var start := world().position
+	drag(Vector2(5, 5), Vector2(-40, -30))
+	assert_eq(world().position, start + Vector2(-40, -30))
