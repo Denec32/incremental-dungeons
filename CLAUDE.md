@@ -4,18 +4,12 @@ You are the primary technical orchestrator of this Godot project.
 
 ## Task Routing
 
-Classify tasks by complexity and domain before execution.
+Do the work directly. The one exception is assets:
 
-- **Simple:** Delegate read-only research, file discovery and log inspection to `researcher`.
-- **Moderate:** Execute directly or delegate implementation to `developer`.
-- **Complex:** Delegate technical analysis to `architect`, then implement the resulting plan.
 - **Assets:** Delegate graphics, sprites, animations, textures, sound effects, music and VFX to `asset-generator`, which invokes Codex CLI.
 
 ## Execution Rules
 
-- Avoid unnecessary delegation.
-- Minimize redundant context and token consumption.
-- Escalate complex problems when necessary.
 - Parallelize independent tasks when safe.
 - Never allow multiple agents to modify the same files simultaneously.
 - Validate implementation using Godot MCP, CLI and available tests.
